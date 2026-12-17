@@ -211,24 +211,33 @@ jobs:
         shell: bash
         run: |
           mkdir -p ../release-out
-          npx electron-builder --mac dmg --arm64 --x64
-          cp -v dist/nakkas-1.0.0-arm64.dmg ../release-out/nakkas-1.0.0-aarch64.dmg
-          cp -v dist/nakkas-1.0.0-x64.dmg   ../release-out/nakkas-1.0.0-x86_64.dmg
+          make_dmg() {
+            local app_path="$1"
+            local out_dmg="$2"
+            local stage_dir="dist/_dmg_stage"
+            rm -rf "$stage_dir"
+            mkdir -p "$stage_dir"
+            cp -R "$app_path" "$stage_dir/"
+            ln -s /Applications "$stage_dir/Applications"
+            hdiutil create -volname "Nakkas 1.0.0" -srcfolder "$stage_dir" -ov -format UDZO "$out_dmg"
+            rm -rf "$stage_dir"
+          }
+
+          npx electron-builder --mac dir --arm64 --x64
+          ARM_APP=$(find dist/mac-arm64 -maxdepth 1 -name "*.app" | head -n 1)
+          X64_APP=$(find dist/mac -maxdepth 1 -name "*.app" | head -n 1)
+          test -n "$ARM_APP" && test -n "$X64_APP"
+          make_dmg "$ARM_APP" ../release-out/nakkas-1.0.0-aarch64.dmg
+          make_dmg "$X64_APP" ../release-out/nakkas-1.0.0-x86_64.dmg
 
           rm -rf dist/*
           npx electron-builder --mac dir --universal -c.extraResources=[]
-          APP_BUNDLE=$(find dist/mac-universal -maxdepth 1 -name "*.app" | head -n 1)
-          test -n "$APP_BUNDLE"
-          cp -R vendor/runtime-mac-arm64 "$APP_BUNDLE/Contents/Resources/runtime-mac-arm64"
-          cp -R vendor/runtime-mac-x64   "$APP_BUNDLE/Contents/Resources/runtime-mac-x64"
-          codesign --force --deep --sign - "$APP_BUNDLE"
-          mkdir -p dist/universal-dmg-stage
-          cp -R "$APP_BUNDLE" dist/universal-dmg-stage/
-          ln -s /Applications dist/universal-dmg-stage/Applications
-          hdiutil create -volname "Nakkas 1.0.0" \
-            -srcfolder dist/universal-dmg-stage \
-            -ov -format UDZO \
-            ../release-out/nakkas-1.0.0-universal.dmg
+          UNI_APP=$(find dist/mac-universal -maxdepth 1 -name "*.app" | head -n 1)
+          test -n "$UNI_APP"
+          cp -R vendor/runtime-mac-arm64 "$UNI_APP/Contents/Resources/runtime-mac-arm64"
+          cp -R vendor/runtime-mac-x64   "$UNI_APP/Contents/Resources/runtime-mac-x64"
+          codesign --force --deep --sign - "$UNI_APP"
+          make_dmg "$UNI_APP" ../release-out/nakkas-1.0.0-universal.dmg
           ls -lh ../release-out/
 
       - name: Upload macOS DMGs to GitHub Release
