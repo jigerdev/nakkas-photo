@@ -1,79 +1,105 @@
 ================================================================================
-NAKKAS PHOTO STUDIO v1.0.0 — README
-100% Offline AI/GPS Metadata Sanitizer, Before/After Splitter & 9-Format Studio
+NAKKAS v1.0.1 — README
+Offline AI Metadata Remover, EXIF & GPS Scrubber, Before/After Splitter
+and 9-Format Batch Image Converter
+Free for Personal Use · Source-Available · 100% Offline
 Official Repository: https://github.com/jigerdev/nakkas-photo
 ================================================================================
 
 1. OVERVIEW
 -----------
-Nakkas is a self-contained, cross-platform photo sanitization, EXIF camera
-studio, side-by-side Before/After splitter, and 9-format batch image converter
-for Windows, macOS, Android, Linux, and CLI.
+Nakkas is a free (personal use) offline tool for Windows, macOS, Linux,
+Android and the command line. Every image is processed on your own device;
+nothing is uploaded.
 
-All image processing runs 100% offline on your device:
-- Strips AI provenance & tracking tags (C2PA, JUMBF, SynthID markers, ChatGPT,
-  Gemini, Midjourney, Adobe Firefly, ComfyUI, Stable Diffusion, XMP/PNG prompts,
-  and GPS coordinates) down to clean RGB pixels.
-- Splits wide side-by-side (Before | After) composite images automatically along
-  the center gutter while preserving single/portrait photos in mixed folders.
-- Writes consistent camera EXIF profiles and +6 to 12 month Before/After dates,
-  producing a full audit report (report.md and report.json).
-- Converts batches into 9 output formats: WEBP, JPG, PNG, AVIF, TIFF, BMP, ICO,
-  GIF, and PDF (with native iPhone .HEIC / .HEIF input support).
-- Includes a 7-sector Radial Pie Wheel HUD (Ctrl+Shift+H / Cmd+Shift+H), Smart
-  Usage Advisor presets, persistent memory profiles, a 4-step interactive live
-  guide, and a built-in SHA-256 verified Auto-Updater.
+- Removes AI-generation and provenance metadata: C2PA Content Credentials,
+  JUMBF manifests, SynthID metadata tags, and generator traces from ChatGPT /
+  DALL-E / gpt-image, Google Gemini, Midjourney, Adobe Firefly, Stable
+  Diffusion, ComfyUI, Automatic1111, InvokeAI and Flux, including PNG
+  tEXt/iTXt/zTXt prompt chunks and XMP/IPTC history. Images are rebuilt from
+  raw RGB pixels, then scrubbed again with ExifTool.
+  (Metadata only: invisible pixel watermarks are not claimed to be removed.)
+- Strips EXIF and GPS location data (verified 0 GPS tags) and can write a
+  clean paired camera profile (Apple iPhone 15 Pro / 16 Pro, Canon EOS R6
+  Mark II, Sony A7 IV, Nikon Z 6II) with a 6, 9 or 12 month Before -> After
+  interval. Each run writes report.md and report.json.
+- Splits side-by-side Before | After photos (width/height >= 1.22) into
+  <name>-before and <name>-after files, shaving the center divider; portrait
+  photos in the same folder stay whole.
+- Batch-converts folders and .ZIP archives (including iPhone .HEIC/.HEIF) to
+  9 formats: WEBP (<= 780 KB by default), JPG, PNG, AVIF, TIFF, BMP,
+  ICO (16-256 px), GIF (256 colors) and PDF.
+- Desktop: 7-sector radial wheel (Ctrl+Shift+H / Cmd+Shift+H), usage presets,
+  saved profiles, a 4-step guide and a SHA-256 verified auto-updater.
 
 
-2. DOWNLOAD & INSTALLATION (NO EXTERNAL DEPENDENCIES REQUIRED)
---------------------------------------------------------------
-Official Downloads: https://github.com/jigerdev/nakkas-photo/releases/latest
+2. WHICH FILE SHOULD I DOWNLOAD? (NO PYTHON OR EXIFTOOL TO INSTALL)
+-------------------------------------------------------------------
+Release page: https://github.com/jigerdev/nakkas-photo/releases/tag/v1.0.1
 
 [Windows]
-  * nakkas-1.0.0-x86_64.exe           -> Windows 10/11 64-bit Installer (Recommended)
-  * nakkas-1.0.0-x86_64-portable.exe  -> Windows 10/11 64-bit Portable (No install)
-  * nakkas-1.0.0-aarch64.exe          -> Windows 11 ARM64 Installer (Snapdragon/Surface)
-  * nakkas-1.0.0-aarch64-portable.exe -> Windows 11 ARM64 Portable
-  * nakkas-1.0.0-x86.exe              -> Legacy 32-bit Windows Installer
-  * nakkas-1.0.0-x86-portable.exe     -> Legacy 32-bit Windows Portable
+  * nakkas-1.0.1-x86_64.exe           -> Windows 10/11 64-bit Installer (Recommended)
+  * nakkas-1.0.1-x86_64-portable.exe  -> Windows 10/11 64-bit Portable (no install)
+  * nakkas-1.0.1-aarch64.exe          -> Windows 11 on ARM Installer (Snapdragon/Surface)
+  * nakkas-1.0.1-aarch64-portable.exe -> Windows 11 on ARM Portable
+  * nakkas-1.0.1-x86.exe              -> Legacy 32-bit Windows Installer
+  * nakkas-1.0.1-x86-portable.exe     -> Legacy 32-bit Windows Portable
 
 [macOS]
-  * nakkas-1.0.0-universal.dmg        -> Universal DMG (Apple Silicon M1-M4 + Intel)
-  * nakkas-1.0.0-aarch64.dmg          -> Apple Silicon DMG (M1 / M2 / M3 / M4)
-  * nakkas-1.0.0-x86_64.dmg           -> Intel Mac DMG
+  * nakkas-1.0.1-universal.dmg        -> Every Mac: Apple Silicon M1-M4 + Intel (Recommended)
+  * nakkas-1.0.1-aarch64.dmg          -> Apple Silicon only (M1 / M2 / M3 / M4)
+  * nakkas-1.0.1-x86_64.dmg           -> Intel Mac only
 
 [Android]
-  * nakkas-1.0.0-universal.apk        -> Android 7.0 - 16 Universal APK (All CPUs)
+  * nakkas-1.0.1-universal.apk        -> Android 7.0 - 16, all CPUs
+                                         (allow "Install unknown apps")
 
 [Linux]
-  * nakkas-1.0.0-x86_64.deb           -> Ubuntu / Debian / Mint / Deepin package
-  * nakkas-1.0.0-x86_64.AppImage      -> Portable AppImage (chmod +x nakkas-*.AppImage)
+  * nakkas-1.0.1-x86_64.deb           -> Ubuntu / Debian / Mint
+                                         sudo apt install ./nakkas-1.0.1-x86_64.deb
+  * nakkas-1.0.1-x86_64.AppImage      -> Any 64-bit distro
+                                         chmod +x nakkas-1.0.1-x86_64.AppImage
+
+[CLI]
+  * nakkas-1.0.1-cli.zip              -> Python CLI + batch scripts
+                                         (needs uv and ExifTool on PATH)
+
+[Checksums]
+  * SHA256SUMS.txt                    -> sha256sum -c SHA256SUMS.txt --ignore-missing
 
 
 3. QUICK USAGE
 --------------
-- Desktop Shortcut: Press Ctrl+Shift+H (Windows/Linux) or Cmd+Shift+H (macOS)
-  anywhere to summon the 7-sector Pie Wheel HUD.
-- Drag & Drop: Drop any folder, multiple photos, or a .ZIP archive directly onto
-  a wheel sector or onto the desktop shortcut. The wheel closes immediately and
-  a non-blocking bottom-right pill tracks live progress.
-- Auto-Update: Nakkas automatically checks GitHub Releases for updates, verifies
-  SHA-256 checksums against SHA256SUMS.txt, and offers a 1-click "Update Now"
-  upgrade inside the app and system tray.
+- Desktop: press Ctrl+Shift+H (Windows/Linux) or Cmd+Shift+H (macOS) to open
+  the radial wheel. Drop a folder, photos or a .ZIP onto a sector. The wheel
+  closes and a small bottom-right pill shows progress. Outputs go to
+  Nakkas-Outputs on your Desktop.
+- CLI:  ./hh-photo process ./photos --split-side-by-side --format webp --zip
+        ./hh-photo verify ./output
+- Updates: the desktop app checks GitHub Releases at launch and every 6 hours,
+  verifies downloads against SHA256SUMS.txt and offers 1-click "Update Now".
+  Android shows a banner that opens the new APK download. The update check is
+  the only network request; your images never leave the device.
 
 
-4. LICENSE (NON-COMMERCIAL USE ONLY — NO REDISTRIBUTION)
---------------------------------------------------------
+4. LICENSE (FREE FOR PERSONAL USE — NON-COMMERCIAL — NO REDISTRIBUTION)
+----------------------------------------------------------------------
 Copyright (c) 2026 Yunus Emre Balcin. All Rights Reserved.
+Nakkas Non-Commercial & No-Redistribution Software License v1.0
+(source-available, not open source).
 
-- FREE PERSONAL USE: Free to download and use from official GitHub Releases for
-  personal, individual, non-commercial use only.
-- NO COMMERCIAL USE: Commercial, corporate, agency, enterprise, SaaS, or
-  revenue-generating use is STRICTLY PROHIBITED without a prior written
-  commercial license from the Copyright Holder.
-- NO REDISTRIBUTION: Copying, mirroring, redistributing, reselling, repackaging,
-  or publishing modified or unmodified copies of this software or source code
-  is STRICTLY PROHIBITED.
+- FREE PERSONAL USE: Download and use official GitHub releases for personal,
+  individual, non-commercial purposes.
+- NO COMMERCIAL USE: Business, agency, client, SaaS or other
+  revenue-generating use requires a prior written commercial license.
+- NO REDISTRIBUTION: Do not mirror, re-upload, resell, repackage, or publish
+  modified or unmodified copies, forks or rebuilds of this software or code.
 
-See LICENSE and THIRD_PARTY_NOTICES.md for full legal terms.
+See LICENSE and THIRD_PARTY_NOTICES.md for the full terms.
+
+
+5. AUTHOR
+---------
+Yunus Emre Balcin — https://yemre.com.tr
+Project page: https://yemre.com.tr/projeler/nakkas/
 ================================================================================

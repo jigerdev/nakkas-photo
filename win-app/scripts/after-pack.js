@@ -51,19 +51,19 @@ exports.default = async function afterPack(context) {
   const viList = ResEdit.Resource.VersionInfo.fromEntries(res.entries);
   if (viList.length > 0) {
     const vi = viList[0];
-    vi.setFileVersion(1, 0, 0, 0, 1033);
-    vi.setProductVersion(1, 0, 0, 0, 1033);
+    vi.setFileVersion(1, 0, 1, 0, 1033);
+    vi.setProductVersion(1, 0, 1, 0, 1033);
     vi.setStringValues(
       { lang: 1033, codepage: 1200 },
       {
         CompanyName: "Nakkaş Studio",
         FileDescription: "Nakkaş — Before/After AI İzi Temizleyici & 9 Format Görsel Stüdyosu",
-        FileVersion: "1.0.0",
+        FileVersion: "1.0.1",
         InternalName: "Nakkas",
         LegalCopyright: "Copyright © 2026 Nakkaş Studio",
         OriginalFilename: path.basename(exePath),
         ProductName: "Nakkaş",
-        ProductVersion: "1.0.0",
+        ProductVersion: "1.0.1",
       }
     );
     vi.outputToResourceEntries(res.entries);

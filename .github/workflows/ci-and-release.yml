@@ -151,14 +151,15 @@ jobs:
         working-directory: win-app
         shell: bash
         run: |
+          VER=$(node -p "require('./package.json').version")
           npx electron-builder --win nsis portable --x64 --arm64 --ia32
           mkdir -p ../release-out
-          cp -v dist/nakkas-1.0.0-x64.exe           ../release-out/nakkas-1.0.0-x86_64.exe
-          cp -v dist/nakkas-1.0.0-x64-portable.exe  ../release-out/nakkas-1.0.0-x86_64-portable.exe
-          cp -v dist/nakkas-1.0.0-arm64.exe         ../release-out/nakkas-1.0.0-aarch64.exe
-          cp -v dist/nakkas-1.0.0-arm64-portable.exe ../release-out/nakkas-1.0.0-aarch64-portable.exe
-          cp -v dist/nakkas-1.0.0-ia32.exe          ../release-out/nakkas-1.0.0-x86.exe
-          cp -v dist/nakkas-1.0.0-ia32-portable.exe ../release-out/nakkas-1.0.0-x86-portable.exe
+          cp -v "dist/nakkas-${VER}-x64.exe"            "../release-out/nakkas-${VER}-x86_64.exe"
+          cp -v "dist/nakkas-${VER}-x64-portable.exe"   "../release-out/nakkas-${VER}-x86_64-portable.exe"
+          cp -v "dist/nakkas-${VER}-arm64.exe"          "../release-out/nakkas-${VER}-aarch64.exe"
+          cp -v "dist/nakkas-${VER}-arm64-portable.exe" "../release-out/nakkas-${VER}-aarch64-portable.exe"
+          cp -v "dist/nakkas-${VER}-ia32.exe"           "../release-out/nakkas-${VER}-x86.exe"
+          cp -v "dist/nakkas-${VER}-ia32-portable.exe"  "../release-out/nakkas-${VER}-x86-portable.exe"
           ls -lh ../release-out/
 
       - name: Upload Windows EXEs to GitHub Release
@@ -213,6 +214,7 @@ jobs:
         working-directory: win-app
         shell: bash
         run: |
+          VER=$(node -p "require('./package.json').version")
           mkdir -p ../release-out
           make_dmg() {
             local app_path="$1"
@@ -222,7 +224,7 @@ jobs:
             mkdir -p "$stage_dir"
             cp -R "$app_path" "$stage_dir/"
             ln -s /Applications "$stage_dir/Applications"
-            hdiutil create -volname "Nakkas 1.0.0" -srcfolder "$stage_dir" -ov -format UDZO "$out_dmg"
+            hdiutil create -volname "Nakkas ${VER}" -srcfolder "$stage_dir" -ov -format UDZO "$out_dmg"
             rm -rf "$stage_dir"
           }
 
@@ -230,8 +232,8 @@ jobs:
           ARM_APP=$(find dist/mac-arm64 -maxdepth 1 -name "*.app" | head -n 1)
           X64_APP=$(find dist/mac -maxdepth 1 -name "*.app" | head -n 1)
           test -n "$ARM_APP" && test -n "$X64_APP"
-          make_dmg "$ARM_APP" ../release-out/nakkas-1.0.0-aarch64.dmg
-          make_dmg "$X64_APP" ../release-out/nakkas-1.0.0-x86_64.dmg
+          make_dmg "$ARM_APP" "../release-out/nakkas-${VER}-aarch64.dmg"
+          make_dmg "$X64_APP" "../release-out/nakkas-${VER}-x86_64.dmg"
 
           rm -rf dist/*
           npx electron-builder --mac dir --universal -c.extraResources=[]
@@ -240,7 +242,7 @@ jobs:
           cp -R vendor/runtime-mac-arm64 "$UNI_APP/Contents/Resources/runtime-mac-arm64"
           cp -R vendor/runtime-mac-x64   "$UNI_APP/Contents/Resources/runtime-mac-x64"
           codesign --force --deep --sign - "$UNI_APP"
-          make_dmg "$UNI_APP" ../release-out/nakkas-1.0.0-universal.dmg
+          make_dmg "$UNI_APP" "../release-out/nakkas-${VER}-universal.dmg"
           ls -lh ../release-out/
 
       - name: Upload macOS DMGs to GitHub Release
@@ -290,23 +292,25 @@ jobs:
           et = b.prepare_perl_exiftool_master()
           b.prepare_unix_runtime("linux-x64", b.UNIX_TARGETS["linux-x64"], et)
           '
+          VER=$(node -p "require('./win-app/package.json').version")
           mkdir -p release-out
           rm -rf win-app/dist/*
           (cd win-app && npx electron-builder --linux AppImage deb --x64)
-          cp -v win-app/dist/*.AppImage release-out/nakkas-1.0.0-x86_64.AppImage
-          cp -v win-app/dist/*.deb      release-out/nakkas-1.0.0-x86_64.deb
-          chmod +x release-out/nakkas-1.0.0-x86_64.AppImage
+          cp -v win-app/dist/*.AppImage "release-out/nakkas-${VER}-x86_64.AppImage"
+          cp -v win-app/dist/*.deb      "release-out/nakkas-${VER}-x86_64.deb"
+          chmod +x "release-out/nakkas-${VER}-x86_64.AppImage"
 
-          uv run python -c '
+          VER="$VER" uv run python -c '
+          import os, zipfile
           from pathlib import Path
-          import zipfile
+          ver = os.environ["VER"]
           files = [
               "pyproject.toml", "uv.lock", "README.md", "README.txt", "LICENSE", "THIRD_PARTY_NOTICES.md",
               "hh-photo", "hh-photo.bat",
               "CALISTIR-HEPSINI-TOPLU-YAP.bat", "CALISTIR-BEFORE-AFTER-AYIR.bat",
               "CALISTIR-TEKIL-GORSELLER.bat", "CALISTIR-MAC.command", "tests/test_pipeline.py",
           ]
-          with zipfile.ZipFile("release-out/nakkas-1.0.0-cli.zip", "w", zipfile.ZIP_DEFLATED) as zf:
+          with zipfile.ZipFile(f"release-out/nakkas-{ver}-cli.zip", "w", zipfile.ZIP_DEFLATED) as zf:
               for rel in files:
                   p = Path(rel)
                   if p.exists():
@@ -361,6 +365,7 @@ jobs:
       - name: Assemble & Verify Signed Universal Android APK
         shell: bash
         run: |
+          VER=$(node -p "require('./win-app/package.json').version")
           cd android-app
           gradle assembleRelease --no-daemon --stacktrace
           APK_SRC=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
@@ -368,8 +373,8 @@ jobs:
           APKSIGNER=$(ls -1 "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
           "$APKSIGNER" verify --verbose "$APK_SRC"
           mkdir -p ../release-out
-          cp -v "$APK_SRC" ../release-out/nakkas-1.0.0-universal.apk
-          ls -lh ../release-out/nakkas-1.0.0-universal.apk
+          cp -v "$APK_SRC" "../release-out/nakkas-${VER}-universal.apk"
+          ls -lh "../release-out/nakkas-${VER}-universal.apk"
 
       - name: Upload Signed Android APK to GitHub Release
         if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
@@ -396,17 +401,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Generate Complete SHA256SUMS Across All Release Binaries & Update Release Notes
+      - name: Generate Complete SHA256SUMS Across All Release Binaries & Publish Release
         shell: bash
         run: |
           TAG="${{ inputs.release_tag }}"
           if [ -z "$TAG" ]; then
             TAG="${GITHUB_REF_NAME}"
           fi
+          VER=$(node -p "require('./win-app/package.json').version")
           mkdir -p all-assets
           gh release download "$TAG" -D all-assets --clobber
           (cd all-assets && rm -f SHA256SUMS.txt && sha256sum nakkas-* > SHA256SUMS.txt && cat SHA256SUMS.txt)
-          gh release upload "$TAG" all-assets/SHA256SUMS.txt --clobber
+          gh release upload "$TAG" README.txt all-assets/SHA256SUMS.txt --clobber
           gh release edit "$TAG" \
-            --title "Nakkaş 1.0.0" \
-            --notes-file .github/RELEASE-NOTES.md
+            --title "Nakkaş ${VER}" \
+            --notes-file .github/RELEASE-NOTES.md \
+            --draft=false \
+            --latest

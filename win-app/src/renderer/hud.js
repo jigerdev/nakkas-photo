@@ -1044,6 +1044,9 @@ const checkUpdateBtnEl = document.getElementById("checkUpdateBtn");
 let autoHideUpToDateTimer = null;
 
 function renderUpdateBanner(upd) {
+  if (checkUpdateBtnEl && upd && upd.currentVersion) {
+    checkUpdateBtnEl.textContent = `↻ v${upd.currentVersion}`;
+  }
   if (!updateBannerEl || !upd) return;
   if (autoHideUpToDateTimer) {
     clearTimeout(autoHideUpToDateTimer);
@@ -1075,7 +1078,7 @@ function renderUpdateBanner(upd) {
   } else if (upd.status === "up-to-date") {
     updateBannerEl.classList.add("is-info");
     updateBannerEl.classList.remove("hidden");
-    updateTextEl.textContent = `✓ Sürüm güncel (v${upd.currentVersion || "1.0.0"})`;
+    updateTextEl.textContent = `✓ Sürüm güncel (v${upd.currentVersion || "1.0.1"})`;
     installUpdateBtnEl.classList.add("hidden");
     updateProgressWrapEl.classList.add("hidden");
     autoHideUpToDateTimer = setTimeout(() => updateBannerEl.classList.add("hidden"), 3500);
