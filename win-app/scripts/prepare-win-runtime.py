@@ -9,6 +9,7 @@ import math
 from pathlib import Path
 import shutil
 import tarfile
+import time
 import urllib.request
 import zipfile
 
@@ -53,12 +54,25 @@ def download(url: str, dest: Path, min_bytes: int = 500_000) -> Path:
     if dest.exists() and dest.stat().st_size >= min_bytes:
         print(f"[cache] {dest.name} ({dest.stat().st_size // 1024} KB)")
         return dest
-    print(f"[download] {url} -> {dest.name}")
-    req = urllib.request.Request(url, headers={"User-Agent": "Wget/1.21"})
-    with urllib.request.urlopen(req, timeout=180) as resp, open(dest, "wb") as out:
-        shutil.copyfileobj(resp, out)
-    print(f"[ok] {dest.name} ({dest.stat().st_size // 1024} KB)")
-    return dest
+    last_err: Exception | None = None
+    for attempt in range(1, 7):
+        try:
+            print(f"[download attempt {attempt}] {url} -> {dest.name}")
+            req = urllib.request.Request(url, headers={"User-Agent": "curl/8.5.0"})
+            with urllib.request.urlopen(req, timeout=180) as resp, open(dest, "wb") as out:
+                shutil.copyfileobj(resp, out)
+            if dest.stat().st_size < min_bytes:
+                raise RuntimeError(f"Downloaded file unexpectedly small: {dest} ({dest.stat().st_size} bytes)")
+            print(f"[ok] {dest.name} ({dest.stat().st_size // 1024} KB)")
+            return dest
+        except Exception as exc:
+            last_err = exc
+            if dest.exists():
+                dest.unlink(missing_ok=True)
+            wait_s = min(40, 3 * attempt * attempt)
+            print(f"[retry] {dest.name} failed ({exc}); sleeping {wait_s}s...")
+            time.sleep(wait_s)
+    raise RuntimeError(f"Failed to download {url} after 6 attempts: {last_err}")
 
 
 def setup_embedded_python(target_rt_dir: Path | None = None, arch: str = "x64") -> None:

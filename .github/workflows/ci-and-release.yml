@@ -37,6 +37,12 @@ jobs:
       - name: Install uv
         uses: astral-sh/setup-uv@v4
 
+      - name: Cache Embedded Runtime Archives
+        uses: actions/cache@v4
+        with:
+          path: win-app/vendor/cache
+          key: nakkas-vendor-cache-v1-${{ runner.os }}
+
       - name: Prepare Embedded Runtime for Target OS
         shell: bash
         run: |
@@ -144,6 +150,12 @@ jobs:
         working-directory: win-app
         run: npm install --no-audit --no-fund
 
+      - name: Cache Embedded Windows Runtime Archives
+        uses: actions/cache@v4
+        with:
+          path: win-app/vendor/cache
+          key: nakkas-vendor-cache-v1-win-all
+
       - name: Prepare Embedded Windows Runtimes (x64 + arm64 + ia32)
         run: uv run python win-app/scripts/prepare-win-runtime.py --arch all
 
@@ -193,6 +205,12 @@ jobs:
       - name: Install Electron Builder Dependencies
         working-directory: win-app
         run: npm install --no-audit --no-fund
+
+      - name: Cache Embedded macOS Runtime Archives
+        uses: actions/cache@v4
+        with:
+          path: win-app/vendor/cache
+          key: nakkas-vendor-cache-v1-mac-all
 
       - name: Prepare macOS Embedded Runtimes (arm64 & x64) + App Icons
         shell: bash
@@ -277,6 +295,12 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y fakeroot dpkg
           cd win-app && npm install --no-audit --no-fund
+
+      - name: Cache Embedded Linux Runtime Archives
+        uses: actions/cache@v4
+        with:
+          path: win-app/vendor/cache
+          key: nakkas-vendor-cache-v1-linux-all
 
       - name: Prepare Linux Embedded Runtime & Build .deb + .AppImage + cli.zip
         shell: bash

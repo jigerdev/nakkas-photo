@@ -11,6 +11,8 @@ import stat
 import subprocess
 import sys
 import tarfile
+import time
+import urllib.error
 import urllib.request
 import zipfile
 
@@ -25,7 +27,7 @@ OUT_DELIVERY = ROOT / "output" / "hh-53-teslim"
 PBS_RELEASE = "20261215"
 PBS_PYVER = "3.12.16"
 EXIFTOOL_VER = "13.69"
-EXIFTOOL_PERL_URL = f"https://sourceforge.net/projects/exiftool/files/Image-ExifTool-{EXIFTOOL_VER}.tar.gz/download"
+EXIFTOOL_PERL_URL = f"https://github.com/exiftool/exiftool/archive/refs/tags/{EXIFTOOL_VER}.tar.gz"
 
 UNIX_TARGETS = {
     "linux-x64": {
@@ -48,14 +50,25 @@ def download(url: str, dest: Path, min_bytes: int = 200_000) -> Path:
     if dest.exists() and dest.stat().st_size >= min_bytes:
         print(f"[cache] {dest.name} ({dest.stat().st_size // 1024} KB)")
         return dest
-    print(f"[download] {url} -> {dest.name}")
-    req = urllib.request.Request(url, headers={"User-Agent": "Wget/1.21"})
-    with urllib.request.urlopen(req, timeout=240) as resp, open(dest, "wb") as out:
-        shutil.copyfileobj(resp, out)
-    if dest.stat().st_size < min_bytes:
-        raise RuntimeError(f"Downloaded file unexpectedly small: {dest} ({dest.stat().st_size} bytes)")
-    print(f"[ok] {dest.name} ({dest.stat().st_size // 1024} KB)")
-    return dest
+    last_err: Exception | None = None
+    for attempt in range(1, 7):
+        try:
+            print(f"[download attempt {attempt}] {url} -> {dest.name}")
+            req = urllib.request.Request(url, headers={"User-Agent": "curl/8.5.0"})
+            with urllib.request.urlopen(req, timeout=240) as resp, open(dest, "wb") as out:
+                shutil.copyfileobj(resp, out)
+            if dest.stat().st_size < min_bytes:
+                raise RuntimeError(f"Downloaded file unexpectedly small: {dest} ({dest.stat().st_size} bytes)")
+            print(f"[ok] {dest.name} ({dest.stat().st_size // 1024} KB)")
+            return dest
+        except Exception as exc:
+            last_err = exc
+            if dest.exists():
+                dest.unlink(missing_ok=True)
+            wait_s = min(40, 3 * attempt * attempt)
+            print(f"[retry] {dest.name} failed ({exc}); sleeping {wait_s}s...")
+            time.sleep(wait_s)
+    raise RuntimeError(f"Failed to download {url} after 6 attempts: {last_err}")
 
 
 def fetch_pypi_wheel(pkg: str, wheel_tags: tuple[str, ...], cache_subdir: Path) -> Path:
@@ -105,7 +118,7 @@ def prepare_perl_exiftool_master() -> Path:
         shutil.rmtree(tmp_dir)
     with tarfile.open(tar_path, "r:gz") as tf:
         tf.extractall(tmp_dir, filter="data")
-    extracted = next(tmp_dir.glob("Image-ExifTool-*"))
+    extracted = next(p for p in tmp_dir.iterdir() if p.is_dir() and (p / "exiftool").exists())
     master.mkdir(parents=True, exist_ok=True)
     shutil.copy2(extracted / "exiftool", master / "exiftool")
     shutil.copytree(extracted / "lib", master / "lib")
