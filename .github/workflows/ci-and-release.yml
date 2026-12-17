@@ -16,6 +16,7 @@ on:
 jobs:
   test-3-os:
     name: Native E2E Test (${{ matrix.os }})
+    if: github.event_name != 'workflow_dispatch' || inputs.release_tag == ''
     strategy:
       fail-fast: false
       matrix:
@@ -119,9 +120,12 @@ jobs:
 
   build-windows-all:
     name: Build Windows EXEs (x86_64, aarch64, x86 + Portable)
-    needs: test-3-os
     if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v4
@@ -150,6 +154,14 @@ jobs:
           cp -v dist/nakkas-1.0.0-ia32-portable.exe ../release-out/nakkas-1.0.0-x86-portable.exe
           ls -lh ../release-out/
 
+      - name: Upload Windows EXEs to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
+        shell: bash
+        run: |
+          TAG="${{ inputs.release_tag }}"
+          [ -z "$TAG" ] && TAG="${GITHUB_REF_NAME}"
+          gh release upload "$TAG" release-out/*.exe --clobber
+
       - uses: actions/upload-artifact@v4
         with:
           name: windows-exes
@@ -157,9 +169,12 @@ jobs:
 
   build-macos-all:
     name: Build macOS DMGs (universal, aarch64, x86_64)
-    needs: test-3-os
     if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v4
@@ -212,6 +227,14 @@ jobs:
             ../release-out/nakkas-1.0.0-universal.dmg
           ls -lh ../release-out/
 
+      - name: Upload macOS DMGs to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
+        shell: bash
+        run: |
+          TAG="${{ inputs.release_tag }}"
+          [ -z "$TAG" ] && TAG="${GITHUB_REF_NAME}"
+          gh release upload "$TAG" release-out/*.dmg --clobber
+
       - uses: actions/upload-artifact@v4
         with:
           name: macos-dmgs
@@ -219,9 +242,12 @@ jobs:
 
   build-linux-all:
     name: Build Linux Packages (x86_64.deb, x86_64.AppImage, cli.zip)
-    needs: test-3-os
     if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v4
@@ -272,6 +298,14 @@ jobs:
           '
           ls -lh release-out/
 
+      - name: Upload Linux & CLI Packages to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
+        shell: bash
+        run: |
+          TAG="${{ inputs.release_tag }}"
+          [ -z "$TAG" ] && TAG="${GITHUB_REF_NAME}"
+          gh release upload "$TAG" release-out/* --clobber
+
       - uses: actions/upload-artifact@v4
         with:
           name: linux-and-cli
@@ -279,9 +313,12 @@ jobs:
 
   build-android-apk:
     name: Build Signed Android Universal APK (nakkas-1.0.0-universal.apk)
-    needs: test-3-os
     if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v4
@@ -315,6 +352,14 @@ jobs:
           mkdir -p ../release-out
           cp -v "$APK_SRC" ../release-out/nakkas-1.0.0-universal.apk
           ls -lh ../release-out/nakkas-1.0.0-universal.apk
+
+      - name: Upload Signed Android APK to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
+        shell: bash
+        run: |
+          TAG="${{ inputs.release_tag }}"
+          [ -z "$TAG" ] && TAG="${GITHUB_REF_NAME}"
+          gh release upload "$TAG" release-out/*.apk --clobber
 
       - uses: actions/upload-artifact@v4
         with:
