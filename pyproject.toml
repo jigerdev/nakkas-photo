@@ -3,7 +3,7 @@ name = "nakkas-photo"
 version = "1.0.0"
 description = "100% offline AI/GPS metadata sanitizer, Before/After splitter, EXIF camera studio, and 9-format batch image converter"
 readme = "README.md"
-license = { text = "MIT" }
+license = { file = "LICENSE" }
 requires-python = ">=3.11"
 authors = [
     { name = "Yunus Emre Balçın", email = "yunusemresi@hotmail.com" }

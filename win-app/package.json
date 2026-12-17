@@ -2,7 +2,7 @@
   "name": "nakkas",
   "productName": "Nakkaş",
   "version": "1.0.0",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "description": "Nakkaş — 100% offline AI/GPS metadata sanitizer, Before/After splitter, EXIF camera studio & 9-format batch converter (Windows, macOS, Linux, Android)",
   "author": "Yunus Emre Balçın <yunusemresi@hotmail.com>",
   "homepage": "https://github.com/jigerdev/nakkas-photo",

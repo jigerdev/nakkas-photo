@@ -4,7 +4,7 @@
 
 **100% Offline AI/GPS Metadata Sanitizer, Before/After Splitter, Camera EXIF Studio & 9-Format Batch Image Converter**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-brightgreen.svg)](LICENSE)
+[![License: Non-Commercial / No-Redistribution](https://img.shields.io/badge/License-Non--Commercial%20%7C%20No--Redistribution-red.svg)](LICENSE)
 [![CI & Multi-OS Release](https://github.com/jigerdev/nakkas-photo/actions/workflows/ci-and-release.yml/badge.svg)](https://github.com/jigerdev/nakkas-photo/actions/workflows/ci-and-release.yml)
 [![Latest Release](https://img.shields.io/github/v/release/jigerdev/nakkas-photo?color=blue&label=Download)](https://github.com/jigerdev/nakkas-photo/releases/latest)
 [![Platforms](https://img.shields.io/badge/Platforms-Windows%20%7C%20macOS%20%7C%20Android%20%7C%20Linux-0078D4)](#downloads)
@@ -13,7 +13,7 @@
 
 ---
 
-**Nakkaş** (*named after the master miniature & visual artisans of the Ottoman imperial atelier*) is a free, open-source, cross-platform visual processing studio that runs **100% offline** across **Windows (`x86_64`, `ARM64`, `32-bit x86`, `Portable`), macOS (`Universal`, `Apple Silicon`, `Intel`), Android (`Universal APK`), Linux (`.deb`, `.AppImage`), and CLI**.
+**Nakkaş** (*named after the master miniature & visual artisans of the Ottoman imperial atelier*) is a cross-platform visual processing studio that runs **100% offline** across **Windows (`x86_64`, `ARM64`, `32-bit x86`, `Portable`), macOS (`Universal`, `Apple Silicon`, `Intel`), Android (`Universal APK`), Linux (`.deb`, `.AppImage`), and CLI**.
 
 It strips AI generation provenance and tracking metadata (**C2PA, JUMBF, SynthID markers, ChatGPT / `gpt-image`, Gemini, Midjourney, Adobe Firefly, ComfyUI, Stable Diffusion, XMP/PNG prompts, and GPS coordinates**) down to raw pixels, automatically splits side-by-side **Before | After** composites along the center divider, writes consistent camera/studio EXIF profiles, and converts batches into **9 image & document formats (`WEBP`, `JPG`, `PNG`, `AVIF`, `TIFF`, `BMP`, `ICO`, `GIF`, `PDF`)** with native iPhone **`.HEIC` / `.HEIF`** input support.
 
@@ -39,6 +39,8 @@ Grab the prebuilt, zero-dependency package for your device from [**Releases (`v1
 | **Linux** | Any Distro (`x86_64`) | [**`nakkas-1.0.0-x86_64.AppImage`**](https://github.com/jigerdev/nakkas-photo/releases/download/v1.0.0/nakkas-1.0.0-x86_64.AppImage) | Portable AppImage |
 | **CLI** | Cross-Platform Python Archive | [**`nakkas-1.0.0-cli.zip`**](https://github.com/jigerdev/nakkas-photo/releases/download/v1.0.0/nakkas-1.0.0-cli.zip) | CLI Bundle |
 
+*(Plain-text quick reference is also available in [`README.txt`](README.txt).)*
+
 ---
 
 ## Key Features
@@ -58,38 +60,28 @@ Grab the prebuilt, zero-dependency package for your device from [**Releases (`v1
 
 ---
 
-## Building from Source
-
-### 1. Core Python Engine & Unit Tests (`src/hh_photo`)
+## Local Verification & Testing
 
 ```bash
-# Run full pipeline test suite (9 formats, AI/GPS audit, Unicode paths, Zip-Slip protection)
+# 1. Core Python 9-format, Unicode path & AI/GPS audit test suite
 uv run python -m unittest discover -s tests -v
 
-# Run CLI batch conversion
-./hh-photo "/path/to/photos-or-archive.zip" -o ./output/batch --all --fit keep --zip
-```
+# 2. Desktop Auto-Updater SHA-256 & origin-allowlist security tests
+node win-app/test-updater.mjs
 
-Optional environment variables customize organization XMP/IPTC tags when needed:
-`NAKKAS_BRAND_NAME`, `NAKKAS_BRAND_HANDLE`, `NAKKAS_SITE_URL`, `NAKKAS_SITE_DOMAIN`, `NAKKAS_CONTACT_EMAIL`, `NAKKAS_CONTACT_PHONE`.
-
-### 2. Desktop App (`win-app` — Windows, macOS, Linux)
-
-```bash
-cd win-app
-npm install
-npm start
-```
-
-### 3. Android App (`android-app` — Android 7.0+ Universal APK)
-
-```bash
+# 3. Offline Android binary image/EXIF/ZIP engine tests
 node android-app/test-engine.mjs
-cd android-app && gradle assembleRelease
 ```
 
 ---
 
 ## License
 
-Released under the [**MIT License**](LICENSE) — free for personal and commercial use. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for bundled open-source runtime attributions.
+Copyright © 2026 **Yunus Emre Balçın**. **All Rights Reserved.**
+
+Governed by the [**Nakkaş Non-Commercial & No-Redistribution Software License v1.0**](LICENSE):
+- **Free Personal Use:** Free to download and use official releases for personal, individual, non-commercial purposes.
+- **No Commercial Use:** Commercial, corporate, agency, enterprise, SaaS, or revenue-generating use is **strictly prohibited** without a separate written commercial license.
+- **No Redistribution:** Redistribution, mirroring, reselling, sublicensing, or publishing modified or unmodified copies of the binaries or source code is **strictly prohibited**.
+
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for bundled third-party runtime attributions.

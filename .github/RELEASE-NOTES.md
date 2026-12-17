@@ -1,6 +1,6 @@
 ## Downloads
 
-> **Zero External Dependencies · 100% Offline · MIT Licensed:** Every package is completely self-contained. Pick the installer or portable binary for your operating system below.
+> **Zero External Dependencies · 100% Offline · Free for Personal Non-Commercial Use:** Every package is completely self-contained. Pick the installer or portable binary for your operating system below.
 
 ### Windows (Windows 10 / 11 / Legacy 32-bit)
 
@@ -45,3 +45,5 @@
 - **Auto Before | After Side-by-Side Splitter:** Splits wide composite images along center dividers while preserving portrait photos in mixed folders.
 - **9 Output Formats + `.HEIC` Input:** Batch conversion to `WEBP`, `JPG`, `PNG`, `AVIF`, `TIFF`, `BMP`, `ICO`, `GIF`, and `PDF`, with Smart Usage Advisor presets, persistent memory profiles, and an interactive 4-step guide.
 - **Built-In SHA-256 Verified Auto-Updater:** Background update notifications with 1-click in-app upgrade across Windows (Installer & Portable), macOS, Linux, and Android.
+
+> **License Notice:** Free for personal, non-commercial end-user use only. Commercial use and redistribution are strictly prohibited. See [`LICENSE`](https://github.com/jigerdev/nakkas-photo/blob/main/LICENSE).

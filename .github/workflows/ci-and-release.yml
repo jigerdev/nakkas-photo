@@ -301,7 +301,8 @@ jobs:
           from pathlib import Path
           import zipfile
           files = [
-              "pyproject.toml", "uv.lock", "README.md", "hh-photo", "hh-photo.bat",
+              "pyproject.toml", "uv.lock", "README.md", "README.txt", "LICENSE", "THIRD_PARTY_NOTICES.md",
+              "hh-photo", "hh-photo.bat",
               "CALISTIR-HEPSINI-TOPLU-YAP.bat", "CALISTIR-BEFORE-AFTER-AYIR.bat",
               "CALISTIR-TEKIL-GORSELLER.bat", "CALISTIR-MAC.command", "tests/test_pipeline.py",
           ]

@@ -1,21 +1,62 @@
-MIT License
+Nakkaş Non-Commercial & No-Redistribution Software License
+Version 1.0
 
-Copyright (c) 2026 Yunus Emre Balçın
+Copyright (c) 2026 Yunus Emre Balçın. All Rights Reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+IMPORTANT — READ CAREFULLY: This License Agreement ("License") governs all access
+to and use of the Nakkaş software, source code, binaries, installers, mobile
+packages, icons, and documentation (collectively, the "Software"). By
+downloading, installing, accessing, or using the Software, you agree to be bound
+by the terms of this License.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. GRANT OF PERSONAL NON-COMMERCIAL USE
+Subject to strict compliance with all terms of this License, the Copyright
+Holder grants you a limited, revocable, non-exclusive, non-transferable,
+non-sublicensable license to download and use unmodified official releases of
+the Software solely for your own personal, individual, non-commercial purposes.
 
+2. STRICT PROHIBITION OF COMMERCIAL USE
+You may NOT use the Software, in whole or in part, directly or indirectly, for
+any commercial, business, corporate, enterprise, agency, clinic, freelance,
+client-service, SaaS, hosted-service, or revenue-generating purpose without
+first obtaining a separate written commercial license from the Copyright Holder.
+
+3. STRICT PROHIBITION OF REDISTRIBUTION & DERIVATIVE DISTRIBUTION
+All rights not expressly granted herein are reserved. You may NOT:
+  (a) redistribute, publish, mirror, upload, host, rent, lease, lend, sell,
+      resell, or sublicense the Software (in source or binary form) on any
+      website, app store, package registry, torrent, or third-party platform;
+  (b) distribute, share, or publish modified versions, forks, rebranded builds,
+      wrappers, or derivative works based on the Software or any portion of its
+      source code; or
+  (c) remove, alter, or obscure any copyright, trademark, attribution, or
+      license notices embedded in the Software.
+
+Viewing the source code on the official GitHub repository
+(https://github.com/jigerdev/nakkas-photo) is permitted for personal inspection
+and security verification only and grants no right to copy, fork for
+redistribution, or reuse the code in other projects.
+
+4. THIRD-PARTY OPEN-SOURCE RUNTIME COMPONENTS
+Official prebuilt packages bundle unmodified third-party open-source runtime
+components (such as Electron, Python, Pillow, Pillow-HEIF, NumPy, Solar Icons,
+and standalone ExifTool). The restrictions in Sections 2 and 3 apply exclusively
+to Nakkaş's original code, branding, and compilation, and do not restrict your
+separate rights under the upstream licenses of those unmodified third-party
+components as listed in THIRD_PARTY_NOTICES.md.
+
+5. TERMINATION
+This License terminates automatically and immediately without notice if you
+breach any of its terms. Upon termination, you must cease all use of the
+Software and destroy all copies in your possession.
+
+6. DISCLAIMER OF WARRANTY & LIMITATION OF LIABILITY
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM, OUT OF, OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Commercial Licensing Inquiries:
+Yunus Emre Balçın — https://github.com/jigerdev/nakkas-photo
