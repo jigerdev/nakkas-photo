@@ -1,0 +1,702 @@
+:root {
+  --wheel-bg: rgba(27, 29, 34, 0.95);
+  --wheel-hover-stroke: #f29b94;
+  --hub-bg: rgba(23, 25, 30, 0.97);
+  --panel-bg: rgba(21, 23, 28, 0.95);
+  --tile-bg: rgba(41, 44, 52, 0.9);
+  --tile-hover: rgba(56, 60, 71, 0.97);
+  --hairline: rgba(255, 255, 255, 0.13);
+  --hairline-strong: rgba(255, 255, 255, 0.24);
+  --text-main: #f4f6fa;
+  --text-sub: rgba(212, 218, 230, 0.74);
+  --text-muted: rgba(168, 176, 192, 0.54);
+  --lime: #b8f335;
+  --cyan: #08b6f6;
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  color: var(--text-main);
+}
+
+.wheel-stage {
+  position: relative;
+  width: 980px;
+  height: 760px;
+  animation: wheelPop 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes wheelPop {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.leader-svg {
+  position: absolute;
+  inset: 0;
+  width: 980px;
+  height: 760px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.leader-line {
+  stroke: rgba(255, 255, 255, 0.22);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  /* geometry is lerped in hud.js (SVG attributes cannot CSS-transition); only colour fades here */
+  transition: stroke 320ms ease;
+}
+
+/* Left Connected Smart Inspector Panel */
+.inspector-panel {
+  position: absolute;
+  left: 24px;
+  top: 78px;
+  width: 282px;
+  padding: 13px 14px;
+  background: var(--panel-bg);
+  border: 1px solid var(--hairline);
+  border-radius: 7px;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.6);
+  z-index: 20;
+}
+
+.insp-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--hairline);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.truncate-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.guide-pill-btn {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(184, 243, 53, 0.55);
+  background: rgba(184, 243, 53, 0.13);
+  color: var(--lime);
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.guide-pill-btn:hover {
+  background: var(--lime);
+  color: #101604;
+}
+
+.insp-section-label {
+  margin: 9px 0 5px;
+  font-size: 10.8px;
+  color: var(--text-sub);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.muted-tag {
+  font-size: 10px;
+  color: #f29b94;
+}
+
+.tiny-link-btn {
+  border: none;
+  background: transparent;
+  color: var(--cyan);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+
+.tiny-link-btn:hover {
+  text-decoration: underline;
+}
+
+.dark-select {
+  width: 100%;
+  height: 30px;
+  background: var(--tile-bg);
+  color: var(--text-main);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+  padding: 0 8px;
+  font-size: 11.2px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dark-select.compact {
+  height: 28px;
+  font-size: 10.8px;
+}
+
+.advisor-tip {
+  margin-top: 5px;
+  margin-bottom: 9px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: rgba(184, 243, 53, 0.09);
+  border-left: 2.5px solid var(--lime);
+  font-size: 10.3px;
+  line-height: 1.32;
+  color: var(--text-sub);
+}
+
+.advisor-tip b {
+  color: var(--lime);
+}
+
+.insp-settings-grid {
+  display: grid;
+  grid-template-columns: 58px 1fr;
+  gap: 6px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.insp-icon-box {
+  height: 62px;
+  background: var(--tile-bg);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+}
+
+.insp-actions-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.flat-row-btn {
+  height: 28px;
+  padding: 0 8px;
+  background: var(--tile-bg);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  color: var(--text-main);
+  font-size: 10.9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: background 110ms ease, border-color 110ms ease;
+}
+
+.flat-row-btn.full {
+  width: 100%;
+}
+
+.flat-row-btn:hover {
+  background: var(--tile-hover);
+  border-color: var(--hairline-strong);
+}
+
+.flat-row-btn.recording {
+  border-color: var(--lime);
+  color: var(--lime);
+}
+
+.flat-row-btn b {
+  font-weight: 600;
+  color: #fff;
+}
+
+.chev {
+  color: var(--text-muted);
+  font-family: monospace;
+}
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 222px;
+}
+
+/* 3x2 Sector Control Tiles */
+.sector-control-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.ctrl-tile {
+  height: 33px;
+  background: var(--tile-bg);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  color: var(--text-sub);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font-size: 9.2px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 110ms ease;
+}
+
+.ctrl-tile svg {
+  width: 13px;
+  height: 13px;
+}
+
+.ctrl-tile:hover {
+  background: var(--tile-hover);
+  color: #fff;
+}
+
+.ctrl-tile.active {
+  border-color: rgba(184, 243, 53, 0.68);
+  background: rgba(184, 243, 53, 0.13);
+  color: var(--lime);
+}
+
+/* 9-Format Chip Matrix */
+.formats-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.fmt-chip {
+  height: 23px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: var(--tile-bg);
+  color: var(--text-sub);
+  font-size: 9.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 100ms ease;
+}
+
+.fmt-chip:hover {
+  border-color: var(--hairline-strong);
+  color: #fff;
+}
+
+.fmt-chip.active {
+  border-color: rgba(8, 182, 246, 0.78);
+  background: rgba(8, 182, 246, 0.18);
+  color: #67d8ff;
+}
+
+.fmt-chip.core-on {
+  border-color: rgba(184, 243, 53, 0.55);
+  background: rgba(184, 243, 53, 0.12);
+  color: var(--lime);
+}
+
+/* Memory Presets */
+.preset-bar {
+  margin-bottom: 6px;
+}
+
+.save-preset-inline {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 7px;
+}
+
+.save-preset-inline input {
+  flex: 1;
+  height: 26px;
+  background: #14161b;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 4px;
+  color: #fff;
+  padding: 0 7px;
+  font-size: 10.8px;
+  user-select: text;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.insp-footer {
+  margin-top: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.quick-pick-row {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.quick-btn {
+  flex: 1;
+  height: 28px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--tile-bg);
+  color: var(--text-main);
+  font-size: 10.8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.quick-btn.mini {
+  flex: 0 0 auto;
+  height: 26px;
+  padding: 0 10px;
+}
+
+.quick-btn.lime {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: #111608;
+}
+
+.quick-btn:hover {
+  filter: brightness(1.08);
+}
+
+.autostart-chip {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10.2px;
+  color: var(--text-sub);
+  cursor: pointer;
+  padding: 0 3px;
+}
+
+.autostart-chip input {
+  accent-color: var(--lime);
+}
+
+/* Colored Circular Icon Badges */
+.sector-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.sector-badge svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Annular Sector Wheel Container */
+.wheel-box {
+  position: absolute;
+  left: 344px;
+  top: 76px;
+  width: 600px;
+  height: 600px;
+}
+
+.wheel-svg {
+  width: 600px;
+  height: 600px;
+  overflow: visible;
+  filter: drop-shadow(0 24px 54px rgba(0, 0, 0, 0.58));
+}
+
+.wedge-group {
+  cursor: pointer;
+  transform-origin: 300px 300px;
+  transition:
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.wedge-path {
+  fill: #1c1f26;
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transition:
+    fill 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    stroke 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    stroke-width 280ms ease;
+}
+
+.wedge-tint {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wedge-group:hover .wedge-path {
+  fill: #232731;
+  stroke: rgba(255, 255, 255, 0.16);
+}
+
+.wedge-group.active {
+  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.52));
+}
+
+.wedge-group.active .wedge-path {
+  fill: #23262f;
+  stroke: var(--active-rim, rgba(242, 165, 158, 0.62));
+  stroke-width: 1.65;
+}
+
+.wedge-group.active .wedge-tint,
+.wedge-group.drag-over .wedge-tint {
+  opacity: 1;
+}
+
+.wedge-group.drag-over .wedge-path {
+  fill: #232d1c;
+  stroke: rgba(184, 243, 53, 0.78);
+  stroke-width: 1.9;
+}
+
+.wedge-badge-circle,
+.wedge-badge-spec {
+  transition:
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 280ms ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* halo comes from the SVG filter attribute (url(#medHalo-N)); a CSS filter here would replace it */
+.wedge-group.active .wedge-badge-circle,
+.wedge-group.active .wedge-badge-spec {
+  transform: scale(1.08);
+}
+
+.wedge-pointer {
+  opacity: 0;
+  transform: scale(0.7);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity 240ms ease,
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.wedge-group.active .wedge-pointer {
+  opacity: 0.92;
+  transform: scale(1);
+}
+
+.rim-controls {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wedge-group.active .rim-controls {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.rim-action-node {
+  cursor: pointer;
+}
+
+.rim-action-circle {
+  fill: #2b2f3a;
+  stroke: rgba(255, 255, 255, 0.24);
+  stroke-width: 1.4;
+  transition: fill 160ms ease, stroke 160ms ease;
+}
+
+.rim-action-node:hover .rim-action-circle {
+  fill: #3d4352;
+  stroke: rgba(255, 255, 255, 0.55);
+}
+
+.rim-action-node.checked .rim-action-circle {
+  fill: rgba(184, 243, 53, 0.92);
+  stroke: #d9ff7a;
+}
+
+/* Center Inner Hub */
+.center-hub {
+  position: absolute;
+  left: 300px;
+  top: 300px;
+  width: 210px;
+  height: 210px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 32%, rgba(36, 40, 50, 0.98), rgba(20, 22, 27, 0.98) 75%);
+  border: 1.3px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 0 0 7px rgba(255, 255, 255, 0.025),
+    0 12px 32px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 16px 14px;
+  cursor: pointer;
+  z-index: 15;
+  transition:
+    border-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.center-hub:hover,
+.center-hub.drag-over {
+  transform: translate(-50%, -50%) scale(1.025);
+  border-color: rgba(184, 243, 53, 0.65);
+  box-shadow:
+    0 0 0 10px rgba(184, 243, 53, 0.11),
+    0 16px 38px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.hub-badge {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 9px;
+  transition:
+    background-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 260ms ease,
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hub-badge svg {
+  width: 23px;
+  height: 23px;
+}
+
+.hub-title {
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.15px;
+}
+
+.hub-sub {
+  font-size: 10.4px;
+  color: var(--text-sub);
+  margin-top: 3px;
+  margin-bottom: 11px;
+  line-height: 1.28;
+  max-width: 176px;
+}
+
+.hub-hints {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+}
+
+.hint-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.8px;
+  color: var(--text-sub);
+}
+
+.hint-row kbd {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 9.6px;
+  font-weight: 600;
+  padding: 1.5px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-main);
+}
+
+/* ---------- Duotone icons (icons.js) ---------- */
+.hh-ico { width: 1.15em; height: 1.15em; flex: none; vertical-align: -0.2em; overflow: visible; }
+.hh-ico .duo-b { stroke-opacity: 0.55; }
+.hh-ico .duo-fill { fill: currentColor; fill-opacity: 0.28; }
+.sector-badge .hh-ico, .wedge-ico .hh-ico { width: 22px; height: 22px; }
+.insp-icon-box .sector-badge .hh-ico { width: 24px; height: 24px; }
+.tip-ico { color: #ffd166; margin-right: 2px; }
+.lbl-ico, .btn-ico { color: #b8f335; margin-right: 6px; }
+.sector-badge { border: 1px solid rgba(255, 255, 255, 0.35); transition: background 260ms ease, box-shadow 260ms ease; }
+
+.hh-ico [class^="fx-"], .hh-ico [class*=" fx-"] { transform-box: fill-box; transform-origin: center; }
+.hh-ico .fx-spark, .hh-ico .fx-star, .hh-ico .fx-glint, .hh-ico .fx-scan { opacity: 0; }
+
+/* Played on the active/hovered wedge, the hub and the inspector badge */
+:is(.wedge-group.active, .wedge-group:hover, .hub-badge, .insp-icon-box) .ico-all .fx-stack > g > path:nth-child(1) { animation: hh-lift 1.8s ease-in-out infinite; }
+:is(.wedge-group.active, .wedge-group:hover, .hub-badge, .insp-icon-box) .ico-all .fx-stack > g > path:nth-child(2) { animation: hh-drop 1.8s ease-in-out infinite; }
+:is(.wedge-group.active, .wedge-group:hover, .hub-badge, .insp-icon-box) :is(.ico-all .fx-spark, .ico-combined .fx-star) { animation: hh-spark 1.6s ease-in-out infinite; }
+:is(.wedge-group.active, .wedge-group:hover, .hub-badge, .insp-icon-box) .ico-split .fx-half-l { animation: hh-open-l 1.6s ease-in-out infinite; }
+:is(.wedge-group.active, .wedge-group:hover, .hub-badge, .insp-icon-box) .ico-split .fx-half-r { animation: hh-open-r 1.6s ease-in-out infinite; }
+:is(.wedge-group.active, .wedge-group:hover, .hub-badge, .insp-icon-box) .ico-split .fx-cut { animation: hh-glow 1.6s ease-in-out infinite; }
+:is(.wedge-group.active, .wedge-group:hover, .hub-badge, .insp-icon-box) .ico-webp .fx-orbit { animation: hh-orbit 2.4s linear infinite; }
+:is(.wedge-group.active, .wedge-group:hover, .hub-badge, .insp-icon-box) .ico-camera .fx-aperture circle { animation: hh-aperture 1.8s cubic-bezier(.34, 1.56, .64, 1) infinite alternate; stroke-dasharray: 3.2 1.5; }
+:is(.wedge-group.active, .wedge-group:hover, .hub-badge, .insp-icon-box) .ico-camera .fx-glint { animation: hh-glint 1.8s ease-in-out infinite; }
+:is(.wedge-group.active, .wedge-group:hover, .hub-badge, .insp-icon-box) .ico-audit .fx-shield path:last-child { stroke-dasharray: 9; animation: hh-draw 1.8s ease-out infinite; }
+:is(.wedge-group.active, .wedge-group:hover, .hub-badge, .insp-icon-box) .ico-audit .fx-scan { animation: hh-scan 1.8s ease-in-out infinite; }
+:is(.wedge-group.active, .wedge-group:hover, .hub-badge, .insp-icon-box) .ico-formats .fx-bento > g > path:nth-child(4) { animation: hh-diamond 2s cubic-bezier(.34, 1.56, .64, 1) infinite alternate; }
+
+@keyframes hh-lift { 50% { transform: translateY(-1.6px); } }
+@keyframes hh-drop { 50% { transform: translateY(1.2px); } }
+@keyframes hh-spark { 0%, 100% { opacity: .35; transform: scale(.7) rotate(0deg); } 50% { opacity: 1; transform: scale(1.15) rotate(45deg); filter: drop-shadow(0 0 2px #fff); } }
+@keyframes hh-open-l { 50% { transform: translateX(-1.5px); } }
+@keyframes hh-open-r { 50% { transform: translateX(1.5px); } }
+@keyframes hh-glow { 50% { filter: drop-shadow(0 0 2.5px currentColor); stroke-width: 2.1; } }
+@keyframes hh-orbit { to { stroke-dashoffset: -12.4; } }
+@keyframes hh-aperture { to { transform: rotate(30deg); } }
+@keyframes hh-glint { 0%, 100% { opacity: 0; } 45% { opacity: .9; } }
+@keyframes hh-draw { 0% { stroke-dashoffset: 9; } 55%, 100% { stroke-dashoffset: 0; } }
+@keyframes hh-scan { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: .55; } 100% { opacity: 0; transform: translateY(17px); } }
+@keyframes hh-diamond { 0%, 25% { transform: rotate(0deg) scale(1); } 100% { transform: rotate(45deg) scale(.86); } }
+
+/* Hub crossfade, triggered by hud.js only when the active sector changes */
+.center-hub.hub-swap :is(.hub-badge, .hub-title, .hub-sub) { animation: hh-hub-in 300ms cubic-bezier(.22, 1, .36, 1); }
+@keyframes hh-hub-in { from { opacity: 0; transform: translateY(4px) scale(.96); } }
+
+/* Spring-in for the ✓ / ▶ rim buttons */
+.rim-action-node { transform-box: fill-box; transform-origin: center; transform: scale(.6); transition: transform 380ms cubic-bezier(.34, 1.56, .64, 1); }
+.wedge-group.active .rim-action-node { transform: scale(1); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; }
+}

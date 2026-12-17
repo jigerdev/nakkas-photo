@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: file:; style-src 'self' 'unsafe-inline'" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nakkaş — Sector Wheel</title>
+  <link rel="stylesheet" href="hud.css" />
+</head>
+<body class="theme-dark">
+  <div id="backdrop" class="wheel-stage">
+    <!-- Connected Leader Line SVG -->
+    <svg class="leader-svg" viewBox="0 0 980 760" aria-hidden="true">
+      <line id="leaderLine" x1="306" y1="246" x2="432" y2="246" class="leader-line" />
+    </svg>
+
+    <!-- Left Flat Dark HUD Smart Advisor, Formats & Memory Panel -->
+    <aside class="inspector-panel" id="inspectorPanel">
+      <div class="insp-title-row">
+        <span id="inspTitle" class="truncate-title">Hepsini Toplu Yap</span>
+        <button type="button" class="guide-pill-btn" id="openGuideBtn" title="Adım Adım Kullanım Kılavuzu & Akıllı Kurulum">
+          ? Kılavuz
+        </button>
+      </div>
+
+      <!-- Smart Advisor: Nerede Kullanacaksın? -->
+      <div class="insp-section-label">Nerede Kullanacaksın? (Akıllı Öneri)</div>
+      <select id="purposeSelect" class="dark-select">
+        <option value="all_suite">★ Her Yer İçin Tam Paket (Önerilen)</option>
+        <option value="web_cms">🌐 Web Sitesi / CMS &amp; SEO</option>
+        <option value="social_ads">📱 Instagram / Sosyal Medya (4:5)</option>
+        <option value="whatsapp_consult">💬 WhatsApp &amp; Hasta Sunumu</option>
+        <option value="print_archive">🖨️ Baskı / Klinik Arşiv &amp; Katalog</option>
+        <option value="all_formats_9">🧩 Tüm 9 Resim Formatına Çevir</option>
+        <option value="custom">⚙️ Kendi Özel Seçimim</option>
+      </select>
+      <div class="advisor-tip" id="advisorTip">
+        <i data-icon="bulb" class="tip-ico"></i> <b>Öneri:</b> WebP + Kamera JPG + Birleşik Sunum birlikte üretilir.
+      </div>
+
+      <!-- Sector & Shortcut Settings (2-column reWASD style) -->
+      <div class="insp-settings-grid">
+        <div class="insp-icon-box">
+          <div class="sector-badge" id="inspIconBadge"></div>
+        </div>
+        <div class="insp-actions-stack">
+          <button type="button" class="flat-row-btn" id="recordHotkeyBtn" title="Tıkla ve yeni kısayol tuşlarına bas">
+            <span>Tuş: <b id="hotkeyLabel">Ctrl+Shift+H</b></span>
+            <span class="chev">&gt;</span>
+          </button>
+          <button type="button" class="flat-row-btn" id="cycleFitBtn" title="Kadraj oranını değiştir">
+            <span>Kadraj: <b id="fitLabel">Orijinal</b></span>
+            <span class="chev">&gt;</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Toplu Halkalar (3x2 Sector Control) -->
+      <div class="insp-section-label">
+        <span>Toplu Halkalar</span>
+        <span class="muted-tag" id="inspBatchCount">5/5 Aktif</span>
+      </div>
+      <div class="sector-control-grid" id="sectorControlGrid"></div>
+
+      <!-- All 9 Image Formats Multi-Select Matrix -->
+      <div class="insp-section-label">
+        <span>Ekstra Formatlar ( Tüm Formatlar )</span>
+        <button type="button" class="tiny-link-btn" id="toggleAllFormatsBtn">Tümü / Sıfırla</button>
+      </div>
+      <div class="formats-grid" id="formatsGrid"></div>
+
+      <!-- Persistent Memory Presets -->
+      <div class="insp-section-label">
+        <span><i data-icon="save" class="lbl-ico"></i> Hafızadaki Profiller</span>
+        <button type="button" class="tiny-link-btn" id="showSavePresetBtn">+ Hafızaya Kaydet</button>
+      </div>
+      <div class="preset-bar">
+        <select id="presetSelect" class="dark-select compact"></select>
+      </div>
+      <div class="save-preset-inline hidden" id="savePresetBox">
+        <input type="text" id="presetNameInput" placeholder="Profil adı (örn. Haftalık Paket)" maxlength="40" />
+        <button type="button" class="quick-btn lime mini" id="confirmSavePresetBtn">Kaydet</button>
+      </div>
+
+      <div class="insp-footer">
+        <button type="button" class="flat-row-btn full" id="changeOutputBtn" title="Çıktı klasörünü değiştir">
+          <i data-icon="folder" class="btn-ico"></i><span class="truncate" id="outputRootLabel">Masaüstü\Nakkas-Outputs</span>
+          <span class="chev">&gt;</span>
+        </button>
+        <div class="quick-pick-row">
+          <button type="button" class="quick-btn lime" id="pickFolderBtn">Klasör Seç</button>
+          <button type="button" class="quick-btn" id="pickZipBtn">Görsel / ZIP</button>
+          <label class="autostart-chip" title="Windows açılışında sistem tepsisinde otomatik başlat">
+            <input type="checkbox" id="autoStartToggle" />
+            <span>Oto</span>
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Unified Geometric Annular Sector Wheel (Pie / Wheel Menu) -->
+    <div class="wheel-box" id="wheelBox">
+      <svg id="wheelSvg" class="wheel-svg" viewBox="0 0 600 600"></svg>
+
+      <!-- Clean Center Inner Hub -->
+      <div class="center-hub" id="centerHub" role="button" tabindex="0">
+        <div class="sector-badge hub-badge" id="hubBadge"></div>
+        <div class="hub-title-row">
+          <span class="hub-title" id="hubTitle">Hepsini Toplu Yap</span>
+        </div>
+        <div class="hub-sub" id="hubSub">CMS WebP + Kamera JPG + Birleşik + ZIP</div>
+
+        <div class="hub-hints">
+          <div class="hint-row" id="applyHintBtn">
+            <kbd>Bırak / Tıkla</kbd>
+            <span>Uygula</span>
+          </div>
+          <div class="hint-row" id="backHintBtn">
+            <kbd>ESC</kbd>
+            <span>Kapat</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="icons.js"></script>
+  <script src="hud.js"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: file:; style-src 'self' 'unsafe-inline'" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nakkaş — İşlem Kapsülü</title>
+  <link rel="stylesheet" href="pill.css" />
+</head>
+<body class="theme-dark">
+  <div class="pill-card" id="pillCard">
+    <div class="pill-top">
+      <!-- Circular SVG Progress Ring -->
+      <div class="ring-box">
+        <svg viewBox="0 0 52 52" class="ring-svg">
+          <circle cx="26" cy="26" r="21" class="ring-track" />
+          <circle cx="26" cy="26" r="21" class="ring-fill" id="ringFill" />
+        </svg>
+        <div class="ring-label" id="ringLabel">0%</div>
+      </div>
+
+      <div class="pill-info">
+        <div class="pill-header-row">
+          <div class="pill-title" id="pillTitle">Tam Paket Toplu İşleniyor</div>
+          <button type="button" class="close-x" id="dismissBtn" title="Kapat">✕</button>
+        </div>
+        <div class="pill-sub" id="pillSub">Hazırlanıyor…</div>
+
+        <!-- Stage Mini Chips -->
+        <div class="stage-chips" id="stageChips"></div>
+      </div>
+    </div>
+
+    <!-- Action Bar (Running vs Completed) -->
+    <div class="pill-actions" id="runningActions">
+      <span class="silent-note"><i data-icon="bolt"></i> Kesintisiz arka plan modu aktif</span>
+      <div class="btn-group">
+        <button type="button" class="pill-btn" id="openHudFromPillBtn">Menü</button>
+        <button type="button" class="pill-btn danger" id="cancelJobBtn">Durdur</button>
+      </div>
+    </div>
+
+    <div class="pill-actions hidden" id="doneActions">
+      <button type="button" class="pill-btn primary" id="openFolderBtn"><i data-icon="folder"></i> Ana Klasörü Aç</button>
+      <button type="button" class="pill-btn" id="openZipBtn"><i data-icon="archive"></i> Toplu ZIP</button>
+      <button type="button" class="pill-btn" id="openReportBtn"><i data-icon="report"></i> Rapor</button>
+    </div>
+  </div>
+  <script src="icons.js"></script>
+  <script src="pill.js"></script>
+</body>
+</html>

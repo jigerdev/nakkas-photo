@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: file:; style-src 'self' 'unsafe-inline'" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nakkaş — Adım Adım Kullanım Kılavuzu & Akıllı Kurulum</title>
+  <link rel="stylesheet" href="guide.css" />
+</head>
+<body>
+  <div class="guide-shell">
+    <!-- Draggable Windows 11 Titlebar -->
+    <header class="titlebar">
+      <div class="brand-left">
+        <span class="brand-orb"></span>
+        <div>
+          <div class="brand-name">Nakkaş — Akıllı Kurulum &amp; Görsel Kullanım Kılavuzu</div>
+          <div class="brand-sub">Nakkas Studio · Sıfır AI İzi &amp; 9 Format Toplu Dönüşüm Stüdyosu</div>
+        </div>
+      </div>
+      <button type="button" class="win-close-btn" id="closeTopBtn" title="Kapat">✕</button>
+    </header>
+
+    <!-- Stepper Navigation Bar -->
+    <nav class="stepper" id="stepperNav">
+      <button type="button" class="step-tab active" data-step="0">
+        <span class="step-num">1</span>
+        <span>Nerede Kullanacaksın?</span>
+      </button>
+      <button type="button" class="step-tab" data-step="1">
+        <span class="step-num">2</span>
+        <span>Dilimli Çark &amp; Tuş Önizleme</span>
+      </button>
+      <button type="button" class="step-tab" data-step="2">
+        <span class="step-num">3</span>
+        <span>3 Hızlı Kullanım Yolu</span>
+      </button>
+      <button type="button" class="step-tab" data-step="3">
+        <span class="step-num">4</span>
+        <span>Canlı Kapsül &amp; Hafızaya Kaydet</span>
+      </button>
+    </nav>
+
+    <!-- Step Content Area -->
+    <main class="step-body">
+      <!-- STEP 1: Smart Usage Advisor & All 9 Formats -->
+      <section class="step-pane active" data-pane="0">
+        <div class="pane-head">
+          <h2>Görselleri ağırlıklı olarak nerede kullanacaksın?</h2>
+          <p>Seçimine göre en doğru formatları, sıkıştırma oranını ve EXIF kurgusunu otomatik önerir ve hafızasına kaydeder.</p>
+        </div>
+
+        <div class="purpose-cards" id="purposeCards"></div>
+
+        <div class="rec-banner" id="guideRecBanner"></div>
+
+        <div class="formats-box">
+          <div class="formats-box-head">
+            <span><b>Tüm Resim Formatları (9 Format):</b> İstediğin ek formatları da işaretle — hepsi tek seferde üretilsin:</span>
+            <button type="button" class="mini-pill-btn" id="guideSelectAllFmtsBtn">9 Formatın Tümünü Seç / Sıfırla</button>
+          </div>
+          <div class="guide-formats-row" id="guideFormatsRow"></div>
+        </div>
+      </section>
+
+      <!-- STEP 2: Interactive Live Sector Wheel Preview & Hotkey Setup -->
+      <section class="step-pane" data-pane="1">
+        <div class="two-col">
+          <div class="col-left">
+            <h2>Tek Tuşla Dilimli Çark Menü</h2>
+            <p>Çalışırken istediğin anda kısayoluna bas; ekranın ortasında dilimli çark açılır. Dilimlerin üzerine gelerek sağdaki canlı önizlemeyi hemen dene!</p>
+
+            <div class="config-card">
+              <div class="cfg-row">
+                <div>
+                  <div class="cfg-label">Çark Açılış Kısayolu</div>
+                  <div class="cfg-hint">Butona tıklayıp istediğin tuş kombinasyonuna bas</div>
+                </div>
+                <button type="button" class="hotkey-btn" id="guideHotkeyBtn">Ctrl + Shift + H</button>
+              </div>
+
+              <div class="cfg-row">
+                <div>
+                  <div class="cfg-label">Çıktıların Kaydedileceği Klasör</div>
+                  <div class="cfg-hint" id="guideOutputHint">Masaüstü\Nakkas-Outputs</div>
+                </div>
+                <button type="button" class="mini-pill-btn" id="guidePickOutBtn">Klasör Seç…</button>
+              </div>
+
+              <div class="cfg-row">
+                <div>
+                  <div class="cfg-label">Sistem Açılışında Hazır Beklesin</div>
+                  <div class="cfg-hint">Sistem tepsisinde / menü çubuğunda sessizce kısayol dinler</div>
+                </div>
+                <input type="checkbox" id="guideAutoStartCheck" class="lime-check" />
+              </div>
+            </div>
+
+            <div class="tip-strip">
+              <i data-icon="stars" class="tip-ico"></i> <b>İpucu:</b> Çarkta dilimlerin içinde göz yoran yazılar yoktur; hangi dilimin üzerine gelirsen dışarı doğru parlayarak açılır ve açıklaması tam ortada yazar.
+            </div>
+          </div>
+
+          <!-- Live Interactive Mini Wheel Preview -->
+          <div class="preview-stage">
+            <div class="preview-tag">CANLI İNTERAKTİF ÖNİZLEME (Dilimlere Dokun)</div>
+            <div class="mini-wheel-wrap">
+              <svg id="miniWheelSvg" viewBox="0 0 340 340" class="mini-wheel-svg"></svg>
+              <div class="mini-hub">
+                <div class="mini-hub-dot" id="miniHubDot"></div>
+                <div class="mini-hub-title" id="miniHubTitle">Hepsini Toplu Yap</div>
+                <div class="mini-hub-sub" id="miniHubSub">Bırak veya Tıkla</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 3: 3 Visual Step-by-Step Usage Workflows -->
+      <section class="step-pane" data-pane="2">
+        <div class="pane-head">
+          <h2>3 Farklı Hızlı Kullanım Yolu (Adım Adım Önizleme)</h2>
+          <p>İşini hiç bölmeden sana en kolay gelen yöntemle tek hareketle toplu dönüşüm başlatabilirsin.</p>
+        </div>
+
+        <div class="workflow-grid">
+          <div class="wf-card">
+            <div class="wf-badge">YÖNTEM 1 · EN ESNEK</div>
+            <div class="wf-art">
+              <div class="art-keys"><kbd id="wfKeyLabel">Ctrl+Shift+H</kbd> <span>➜</span> <span class="art-wheel-icon">◎</span> <span>➜</span> <span class="art-drop"><i data-icon="folder"></i> Bırak</span></div>
+            </div>
+            <h3>Kısayola Bas &amp; Dilime Bırak</h3>
+            <p>Kısayol tuşuna basınca çark açılır. Klasörü, fotoğrafları veya Google Drive <b>.ZIP</b> arşivini istediğin dilimin (veya ortanın) üstüne bırak.</p>
+          </div>
+
+          <div class="wf-card featured">
+            <div class="wf-badge lime">YÖNTEM 2 · SIFIR TIKLAMA</div>
+            <div class="wf-art">
+              <div class="art-keys"><span class="art-drop"><i data-icon="archive"></i> Klasör / ZIP</span> <span>➜</span> <span class="art-shortcut"><i data-icon="monitor"></i> Nakkaş</span></div>
+            </div>
+            <h3>Masaüstü Kısayoluna Sürükle</h3>
+            <p>Hiçbir menü açmadan klasörü doğrudan masaüstündeki <b>Nakkaş</b> simgesinin üstüne sürükleyip bırak; hafızadaki ayarlarınla anında başlar!</p>
+          </div>
+
+          <div class="wf-card">
+            <div class="wf-badge">YÖNTEM 3 · SAĞ TIK MENÜSÜ</div>
+            <div class="wf-art">
+              <div class="art-keys"><span class="art-drop">Sağ Tık</span> <span>➜</span> <span>Gönder</span> <span>➜</span> <b style="color:#b8f335">Tam Paket</b></div>
+            </div>
+            <h3>Sağ Tık → Gönder (Send To)</h3>
+            <p>Windows Gezgini'nde herhangi bir klasöre veya fotoğrafa sağ tıkla, <b>Gönder → Nakkaş</b> seçeneğine bas; arka planda otomatik işlesin.</p>
+          </div>
+        </div>
+
+        <div class="what-happens-bar">
+          <div><b>Arka Planda Otomatik Yapılanlar:</b></div>
+          <span>✓ C2PA / ChatGPT / Gemini AI İzi Silme</span>
+          <span>✓ Orta Beyaz Çizgi Tıraşlı Bölme</span>
+          <span>✓ Piksel &amp; Hash Yenileme</span>
+          <span>✓ Kurumsal EXIF &amp; 0 GPS</span>
+        </div>
+      </section>
+
+      <!-- STEP 4: Live Animated Bottom-Right Process Pill Simulation & Save to Memory -->
+      <section class="step-pane" data-pane="3">
+        <div class="two-col">
+          <div class="col-left">
+            <h2>Kesintisiz Sağ Alt Kapsül &amp; Hafıza</h2>
+            <p>Dosyayı bıraktığın salise çark kapanır, ekranın boşalır. Sağ altta saatin üstünde odak çalmayan küçük kapsül ilerlemeyi gösterir.</p>
+
+            <div class="memory-save-card">
+              <div class="cfg-label"><i data-icon="save"></i> Seçtiğin Ayarları Hafızaya Kaydet</div>
+              <div class="cfg-hint" id="memorySummaryText">Yükleniyor…</div>
+              <div class="preset-save-row">
+                <input type="text" id="guidePresetName" placeholder="Profil adı (örn. Benim Varsayılan Ayarım)" maxlength="40" />
+                <button type="button" class="mini-pill-btn lime" id="guideSavePresetBtn">Hafızaya Ekle</button>
+              </div>
+              <div class="saved-toast hidden" id="savedToast">✓ Hafızaya kaydedildi! İstediğin an çarktan seçebilirsin.</div>
+            </div>
+          </div>
+
+          <!-- Live Animated Process Pill Simulator -->
+          <div class="preview-stage">
+            <div class="preview-tag">SAĞ ALT KAPSÜL CANLI SİMÜLASYONU</div>
+            <div class="sim-desktop">
+              <div class="sim-pill" id="simPill">
+                <div class="sim-top">
+                  <div class="sim-ring" id="simRing">74%</div>
+                  <div class="sim-meta">
+                    <div class="sim-title" id="simTitle">Tam Paket Toplu İşleniyor</div>
+                    <div class="sim-sub" id="simSub">16/22 Vaka · -284 AI/C2PA izi silindi</div>
+                    <div class="sim-chips">
+                      <span class="s-chip done" id="simChip1">✓ WebP</span>
+                      <span class="s-chip active" id="simChip2">● Kamera JPG</span>
+                      <span class="s-chip" id="simChip3">○ Ek Formatlar</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="sim-btns" id="simBtns">
+                  <span><i data-icon="bolt"></i> İşini bölmeden çalışmaya devam et</span>
+                </div>
+              </div>
+              <button type="button" class="mini-pill-btn" id="playSimBtn">▶ Canlı İşlem Önizlemesini Oynat</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Footer -->
+    <footer class="guide-footer">
+      <button type="button" class="nav-btn ghost" id="prevStepBtn">← Geri</button>
+      <div class="dots-indicator" id="stepDots"></div>
+      <div class="right-btns">
+        <button type="button" class="nav-btn" id="nextStepBtn">Sonraki Adım →</button>
+        <button type="button" class="nav-btn finish hidden" id="finishGuideBtn">✓ Hafızaya Kaydet ve Çarkı Aç</button>
+      </div>
+    </footer>
+  </div>
+  <script src="icons.js"></script>
+  <script src="guide.js"></script>
+</body>
+</html>

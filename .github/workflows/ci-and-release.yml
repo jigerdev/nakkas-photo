@@ -1,0 +1,367 @@
+name: CI & Multi-OS Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag (e.g. v1.0.0) to publish RustDesk-style Nakkaş packages to"
+        required: false
+        default: ""
+
+jobs:
+  test-3-os:
+    name: Native E2E Test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Prepare Embedded Runtime for Target OS
+        shell: bash
+        run: |
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            uv run python win-app/scripts/prepare-win-runtime.py --arch x64
+          elif [ "${{ runner.os }}" = "macOS" ]; then
+            uv run python -c '
+          import platform, sys; sys.path.insert(0, "win-app/scripts")
+          import importlib.util
+          spec = importlib.util.spec_from_file_location("b", "win-app/scripts/build-all-os.py")
+          m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+          et = m.prepare_perl_exiftool_master()
+          key = "mac-arm64" if platform.machine() == "arm64" else "mac-x64"
+          m.prepare_unix_runtime(key, m.UNIX_TARGETS[key], et)
+          '
+          else
+            uv run python -c '
+          import sys; sys.path.insert(0, "win-app/scripts")
+          import importlib.util
+          spec = importlib.util.spec_from_file_location("b", "win-app/scripts/build-all-os.py")
+          m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+          et = m.prepare_perl_exiftool_master()
+          m.prepare_unix_runtime("linux-x64", m.UNIX_TARGETS["linux-x64"], et)
+          '
+          fi
+
+      - name: Run Embedded Runtime + Electron Engine Torture Test (Turkish Paths, HEIC, Corrupt Files, 9 Formats)
+        shell: bash
+        run: |
+          node -e '
+          const fs = require("fs");
+          const os = require("os");
+          const path = require("path");
+          const { execFileSync } = require("child_process");
+          const { runPhotoJob, resolveRuntime } = require("./win-app/src/engine.js");
+
+          (async () => {
+            const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "nk-ci-"));
+            const trFolder = path.join(tmp, "Masaüstü Fotoğraflar (Öncesi & Sonrası - Şğıİöüç)");
+            const outRoot = path.join(trFolder, "Nakkas-Outputs");
+            fs.mkdirSync(trFolder, { recursive: true });
+
+            const fakeApp = { isPackaged: false, getPath: () => tmp };
+            const rt = resolveRuntime(fakeApp);
+            console.log("Resolved embedded runtime:", rt);
+            if (!rt.pythonCmd.includes("runtime-")) {
+              throw new Error("Expected embedded vendor runtime, got fallback: " + rt.pythonCmd);
+            }
+
+            execFileSync(rt.pythonCmd, ["-c", `
+          import pathlib, numpy as np
+          from PIL import Image
+          import pillow_heif; pillow_heif.register_heif_opener()
+          d = pathlib.Path(${JSON.stringify(trFolder)})
+          arr = np.full((800, 1500, 3), 115, dtype=np.uint8)
+          arr[:, 748:752, :] = 254
+          Image.fromarray(arr).save(d / "Çağrı İmplant Ön.heic", format="HEIF")
+          Image.new("RGB", (700, 950), (80, 110, 140)).save(d / "Tekil Portre Şğıİöüç.jpg", format="JPEG")
+          (d / "bozuk.jpg").write_bytes(b"not-an-image")
+          `]);
+
+            const events = [];
+            const job = runPhotoJob({
+              app: fakeApp,
+              inputs: [trFolder],
+              stages: ["split", "cms_webp", "camera_jpg", "combined_jpg", "audit_zip"],
+              extraFormats: ["png", "avif", "tiff", "bmp", "ico", "gif", "pdf"],
+              outputRoot: outRoot,
+              fitMode: "keep",
+              onEvent: (ev) => events.push(ev),
+            });
+
+            await job.promise;
+            const done = events.find(e => e.event === "batch_done");
+            console.log("BATCH_DONE:", done);
+            if (!done || !done.all_verified || done.total_images < 20) {
+              throw new Error("Verification failed: " + JSON.stringify(done));
+            }
+            if (!fs.existsSync(done.zip_path) || !fs.existsSync(done.report_path)) {
+              throw new Error("Missing ZIP or report output!");
+            }
+            console.log("NATIVE_3OS_E2E_SUCCESS on", process.platform, process.arch);
+          })().catch(e => { console.error(e); process.exit(1); });
+          '
+
+  build-windows-all:
+    name: Build Windows EXEs (x86_64, aarch64, x86 + Portable)
+    needs: test-3-os
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Electron Builder Dependencies
+        working-directory: win-app
+        run: npm install --no-audit --no-fund
+
+      - name: Prepare Embedded Windows Runtimes (x64 + arm64 + ia32)
+        run: uv run python win-app/scripts/prepare-win-runtime.py --arch all
+
+      - name: Build RustDesk-Style Windows EXEs (x86_64, aarch64, x86)
+        working-directory: win-app
+        shell: bash
+        run: |
+          npx electron-builder --win nsis portable --x64 --arm64 --ia32
+          mkdir -p ../release-out
+          cp -v dist/nakkas-1.0.0-x64.exe           ../release-out/nakkas-1.0.0-x86_64.exe
+          cp -v dist/nakkas-1.0.0-x64-portable.exe  ../release-out/nakkas-1.0.0-x86_64-portable.exe
+          cp -v dist/nakkas-1.0.0-arm64.exe         ../release-out/nakkas-1.0.0-aarch64.exe
+          cp -v dist/nakkas-1.0.0-arm64-portable.exe ../release-out/nakkas-1.0.0-aarch64-portable.exe
+          cp -v dist/nakkas-1.0.0-ia32.exe          ../release-out/nakkas-1.0.0-x86.exe
+          cp -v dist/nakkas-1.0.0-ia32-portable.exe ../release-out/nakkas-1.0.0-x86-portable.exe
+          ls -lh ../release-out/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-exes
+          path: release-out/*.exe
+
+  build-macos-all:
+    name: Build macOS DMGs (universal, aarch64, x86_64)
+    needs: test-3-os
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Electron Builder Dependencies
+        working-directory: win-app
+        run: npm install --no-audit --no-fund
+
+      - name: Prepare macOS Embedded Runtimes (arm64 & x64) + App Icons
+        shell: bash
+        run: |
+          uv run python -c '
+          import sys; sys.path.insert(0, "win-app/scripts")
+          import importlib.util
+          s1 = importlib.util.spec_from_file_location("p", "win-app/scripts/prepare-win-runtime.py")
+          p = importlib.util.module_from_spec(s1); s1.loader.exec_module(p)
+          p.generate_app_icons()
+          s2 = importlib.util.spec_from_file_location("b", "win-app/scripts/build-all-os.py")
+          b = importlib.util.module_from_spec(s2); s2.loader.exec_module(b)
+          et = b.prepare_perl_exiftool_master()
+          b.prepare_unix_runtime("mac-arm64", b.UNIX_TARGETS["mac-arm64"], et)
+          b.prepare_unix_runtime("mac-x64", b.UNIX_TARGETS["mac-x64"], et)
+          '
+
+      - name: Build Ad-Hoc Signed macOS DMGs (aarch64, x86_64, universal)
+        working-directory: win-app
+        shell: bash
+        run: |
+          mkdir -p ../release-out
+          npx electron-builder --mac dmg --arm64 --x64
+          cp -v dist/nakkas-1.0.0-arm64.dmg ../release-out/nakkas-1.0.0-aarch64.dmg
+          cp -v dist/nakkas-1.0.0-x64.dmg   ../release-out/nakkas-1.0.0-x86_64.dmg
+
+          rm -rf dist/*
+          npx electron-builder --mac dir --universal -c.extraResources=[]
+          APP_BUNDLE=$(find dist/mac-universal -maxdepth 1 -name "*.app" | head -n 1)
+          test -n "$APP_BUNDLE"
+          cp -R vendor/runtime-mac-arm64 "$APP_BUNDLE/Contents/Resources/runtime-mac-arm64"
+          cp -R vendor/runtime-mac-x64   "$APP_BUNDLE/Contents/Resources/runtime-mac-x64"
+          codesign --force --deep --sign - "$APP_BUNDLE"
+          mkdir -p dist/universal-dmg-stage
+          cp -R "$APP_BUNDLE" dist/universal-dmg-stage/
+          ln -s /Applications dist/universal-dmg-stage/Applications
+          hdiutil create -volname "Nakkas 1.0.0" \
+            -srcfolder dist/universal-dmg-stage \
+            -ov -format UDZO \
+            ../release-out/nakkas-1.0.0-universal.dmg
+          ls -lh ../release-out/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-dmgs
+          path: release-out/*.dmg
+
+  build-linux-all:
+    name: Build Linux Packages (x86_64.deb, x86_64.AppImage, cli.zip)
+    needs: test-3-os
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Linux Packaging Tools & Electron Dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y fakeroot dpkg
+          cd win-app && npm install --no-audit --no-fund
+
+      - name: Prepare Linux Embedded Runtime & Build .deb + .AppImage + cli.zip
+        shell: bash
+        run: |
+          uv run python -c '
+          import sys; sys.path.insert(0, "win-app/scripts")
+          import importlib.util
+          s1 = importlib.util.spec_from_file_location("p", "win-app/scripts/prepare-win-runtime.py")
+          p = importlib.util.module_from_spec(s1); s1.loader.exec_module(p)
+          p.generate_app_icons()
+          s2 = importlib.util.spec_from_file_location("b", "win-app/scripts/build-all-os.py")
+          b = importlib.util.module_from_spec(s2); s2.loader.exec_module(b)
+          et = b.prepare_perl_exiftool_master()
+          b.prepare_unix_runtime("linux-x64", b.UNIX_TARGETS["linux-x64"], et)
+          '
+          mkdir -p release-out
+          (cd win-app && npx electron-builder --linux AppImage deb --x64)
+          cp -v win-app/dist/nakkas-1.0.0-x64.AppImage release-out/nakkas-1.0.0-x86_64.AppImage
+          cp -v win-app/dist/nakkas-1.0.0-x64.deb      release-out/nakkas-1.0.0-x86_64.deb
+          chmod +x release-out/nakkas-1.0.0-x86_64.AppImage
+
+          uv run python -c '
+          from pathlib import Path
+          import zipfile
+          files = [
+              "pyproject.toml", "uv.lock", "README.md", "hh-photo", "hh-photo.bat",
+              "CALISTIR-HEPSINI-TOPLU-YAP.bat", "CALISTIR-BEFORE-AFTER-AYIR.bat",
+              "CALISTIR-TEKIL-GORSELLER.bat", "CALISTIR-MAC.command", "tests/test_pipeline.py",
+          ]
+          with zipfile.ZipFile("release-out/nakkas-1.0.0-cli.zip", "w", zipfile.ZIP_DEFLATED) as zf:
+              for rel in files:
+                  p = Path(rel)
+                  if p.exists():
+                      zf.write(p, f"nakkas-cli/{rel}")
+              for p in sorted(Path("src/hh_photo").rglob("*.py")):
+                  zf.write(p, f"nakkas-cli/{p.as_posix()}")
+          '
+          ls -lh release-out/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-and-cli
+          path: release-out/*
+
+  build-android-apk:
+    name: Build Signed Android Universal APK (nakkas-1.0.0-universal.apk)
+    needs: test-3-os
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Run Offline Mobile Photo Engine Unit Tests
+        run: node android-app/test-engine.mjs
+
+      - name: Assemble & Verify Signed Universal Android APK
+        shell: bash
+        run: |
+          cd android-app
+          gradle assembleRelease --no-daemon --stacktrace
+          APK_SRC=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          test -n "$APK_SRC"
+          APKSIGNER=$(ls -1 "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          "$APKSIGNER" verify --verbose "$APK_SRC"
+          mkdir -p ../release-out
+          cp -v "$APK_SRC" ../release-out/nakkas-1.0.0-universal.apk
+          ls -lh ../release-out/nakkas-1.0.0-universal.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: release-out/*.apk
+
+  publish-release-packages:
+    name: Publish Clean RustDesk-Style Release Assets
+    needs: [build-windows-all, build-macos-all, build-linux-all, build-android-apk]
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download All Built Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: collected
+          merge-multiple: true
+
+      - name: Replace Old Assets & Upload Clean RustDesk-Style Nakkaş Assets
+        shell: bash
+        run: |
+          TAG="${{ inputs.release_tag }}"
+          if [ -z "$TAG" ]; then
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          echo "Publishing clean Nakkaş assets to release: $TAG"
+          (cd collected && rm -f SHA256SUMS.txt && sha256sum nakkas-* > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          ls -lh collected/
+
+          # Remove legacy HH-Photo-Studio-* or hh-photo-* assets if present
+          OLD_ASSETS=$(gh release view "$TAG" --json assets -q '.assets[].name' || true)
+          for asset in $OLD_ASSETS; do
+            case "$asset" in
+              HH-Photo-Studio-*|hh-photo-*)
+                echo "Deleting legacy asset: $asset"
+                gh release delete-asset "$TAG" "$asset" --yes || true
+                ;;
+            esac
+          done
+
+          gh release upload "$TAG" collected/* --clobber
+          gh release edit "$TAG" \
+            --title "Nakkaş 1.0.0" \
+            --notes-file .github/RELEASE-NOTES.md

@@ -1,0 +1,140 @@
+{
+  "name": "nakkas",
+  "productName": "Nakkaş",
+  "version": "1.0.0",
+  "license": "MIT",
+  "description": "Nakkaş — 100% offline AI/GPS metadata sanitizer, Before/After splitter, EXIF camera studio & 9-format batch converter (Windows, macOS, Linux, Android)",
+  "author": "Yunus Emre Balçın <yunusemresi@hotmail.com>",
+  "homepage": "https://github.com/jigerdev/nakkas-photo",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jigerdev/nakkas-photo.git"
+  },
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "prepare-runtime": "uv run --project .. python scripts/prepare-win-runtime.py",
+    "dist:win": "uv run --project .. python scripts/build-setup.py",
+    "dist:all": "uv run --project .. python scripts/build-all-os.py"
+  },
+  "devDependencies": {
+    "electron": "^33.3.1",
+    "electron-builder": "^25.1.8",
+    "resedit": "^3.1.1"
+  },
+  "build": {
+    "appId": "io.github.jigerdev.nakkas",
+    "productName": "Nakkaş",
+    "executableName": "nakkas",
+    "copyright": "Copyright © 2026 Nakkaş Studio",
+    "asar": true,
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "vendor/runtime-${os}-${arch}",
+        "to": "runtime",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "afterPack": "scripts/after-pack.js",
+    "win": {
+      "icon": "build/icon.ico",
+      "executableName": "Nakkas",
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Nakkaş",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "language": "1055",
+      "artifactName": "nakkas-${version}-${arch}.${ext}"
+    },
+    "portable": {
+      "artifactName": "nakkas-${version}-${arch}-portable.${ext}"
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "executableName": "nakkas",
+      "maintainer": "Yunus Emre Balçın <yunusemresi@hotmail.com>",
+      "category": "Graphics",
+      "synopsis": "Nakkaş — Before/After AI İzi Temizleyici & 9 Format Dönüşüm Stüdyosu",
+      "artifactName": "nakkas-${version}-${arch}.${ext}",
+      "desktop": {
+        "entry": {
+          "Name": "Nakkaş",
+          "MimeType": "inode/directory;application/zip;image/jpeg;image/png;image/webp;image/avif;image/tiff;image/bmp;image/gif;"
+        }
+      },
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "mac": {
+      "icon": "build/icon.png",
+      "category": "public.app-category.photography",
+      "identity": null,
+      "x64ArchFiles": "**/*",
+      "extendInfo": {
+        "CFBundleDisplayName": "Nakkaş",
+        "CFBundleName": "Nakkaş",
+        "CFBundleDocumentTypes": [
+          {
+            "CFBundleTypeName": "Folders, Archives and Images",
+            "CFBundleTypeRole": "Viewer",
+            "LSHandlerRank": "Alternate",
+            "LSItemContentTypes": [
+              "public.folder",
+              "public.image",
+              "public.zip-archive",
+              "public.data"
+            ]
+          }
+        ]
+      },
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ]
+    },
+    "dmg": {
+      "title": "Nakkaş ${version}",
+      "icon": "build/icon.png",
+      "artifactName": "nakkas-${version}-${arch}.${ext}"
+    }
+  }
+}

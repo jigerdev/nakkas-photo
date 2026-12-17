@@ -1,0 +1,33 @@
+[project]
+name = "nakkas-photo"
+version = "1.0.0"
+description = "100% offline AI/GPS metadata sanitizer, Before/After splitter, EXIF camera studio, and 9-format batch image converter"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [
+    { name = "Yunus Emre Balçın", email = "yunusemresi@hotmail.com" }
+]
+keywords = ["image-converter", "exif", "metadata-remover", "c2pa", "privacy", "webp", "heic", "before-after"]
+dependencies = [
+    "numpy>=2.1.0",
+    "pillow>=11.0.0",
+    "pillow-heif>=0.21.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/jigerdev/nakkas-photo"
+Repository = "https://github.com/jigerdev/nakkas-photo"
+Releases = "https://github.com/jigerdev/nakkas-photo/releases"
+Issues = "https://github.com/jigerdev/nakkas-photo/issues"
+
+[project.scripts]
+hh-photo = "hh_photo.cli:main"
+nakkas = "hh_photo.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/hh_photo"]

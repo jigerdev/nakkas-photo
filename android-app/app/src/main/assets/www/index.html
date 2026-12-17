@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: blob:; font-src 'self' file:; connect-src blob: data:; worker-src blob:" />
+  <meta name="theme-color" content="#0D1119" />
+  <title>Nakkaş</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="brand-mark" data-icon="w-formats"></span>
+      <div><h1>Nakkaş</h1><small>Nakkas Studio · %100 cihaz içinde</small></div>
+    </div>
+    <button id="guideBtn" class="icon-btn" aria-label="Kullanım kılavuzu"><span data-icon="help"></span></button>
+  </header>
+
+  <main>
+    <div id="shareBanner" class="banner" hidden>
+      <span data-icon="archive"></span><span id="shareText"></span>
+      <button id="shareGo" class="mini lime">Uygula</button><button id="shareDrop" class="mini" aria-label="Paylaşılanları bırak">✕</button>
+    </div>
+
+    <section class="wheel-wrap" aria-label="İşlem çarkı">
+      <svg id="wheel" viewBox="0 0 600 600" role="group" aria-label="7 dilimli işlem çarkı"></svg>
+      <button id="hub" class="hub" aria-live="polite">
+        <span id="hubIcon" class="hub-ico"></span>
+        <strong id="hubTitle"></strong>
+        <small id="hubSub"></small>
+        <em>Dokun → Seç &amp; Uygula</em>
+      </button>
+    </section>
+
+    <button id="cta" class="cta"><span data-icon="folder"></span> Fotoğraf / ZIP Seç &amp; Uygula</button>
+    <p class="hint">Tek dokunuş: dilimi merkeze al · Çift dokunuş veya merkez: dosya seç &amp; uygula</p>
+
+    <details id="advisor" class="card" open>
+      <summary><span data-icon="bulb"></span> Nerede Kullanacaksın?</summary>
+      <div class="tabs" role="tablist" id="useTabs"></div>
+      <p id="useNote" class="note"></p>
+
+      <h3>9 Format</h3>
+      <div class="chips" id="formatGrid"></div>
+
+      <h3>Kadraj</h3>
+      <div class="seg" id="fitSeg" role="radiogroup">
+        <button data-fit="keep">Orijinal Boyut</button>
+        <button data-fit="cover">4:5 Dikey</button>
+        <button data-fit="square">1:1 Kare</button>
+      </div>
+    </details>
+
+    <section class="card">
+      <h2><span data-icon="save"></span> Hafıza Profilleri</h2>
+      <div class="chips" id="profiles"></div>
+      <div class="row"><input id="profileName" maxlength="32" placeholder="Profil adı (ör. Instagram vaka)" /><button id="profileSave" class="mini lime">Kaydet</button></div>
+    </section>
+
+    <section class="card">
+      <h2><span data-icon="report"></span> Son İşler</h2>
+      <ul id="recents" class="recents"></ul>
+    </section>
+  </main>
+
+  <input id="picker" type="file" multiple accept="image/*,application/zip,.zip" hidden />
+
+  <div id="progress" class="sheet" hidden>
+    <div class="sheet-body">
+      <div class="spinner"></div>
+      <strong id="progTitle">İşleniyor…</strong>
+      <div class="bar"><i id="progBar"></i></div>
+      <small id="progMsg"></small>
+    </div>
+  </div>
+
+  <div id="result" class="sheet" hidden>
+    <div class="sheet-body">
+      <span class="big-ok" data-icon="check"></span>
+      <h2>Paket Hazır</h2>
+      <div id="resStats" class="stats"></div>
+      <p id="resPath" class="note"></p>
+      <ul id="resNotes" class="note-list"></ul>
+      <div class="row">
+        <button id="resShare" class="cta small"><span data-icon="chat"></span> Paylaş</button>
+        <button id="resClose" class="mini">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="guide" class="sheet" hidden>
+    <div class="sheet-body guide">
+      <button id="guideClose" class="icon-btn close" aria-label="Kapat"><span data-icon="close"></span></button>
+      <ol id="guideSteps"></ol>
+      <div class="row"><button id="guidePrev" class="mini">Geri</button><span id="guideDots" class="dots"></span><button id="guideNext" class="mini lime">İleri</button></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="icons.js"></script>
+  <script src="photo-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

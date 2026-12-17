@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nakkaş</string>
+    <string name="pick_files">Fotoğraf / ZIP seç</string>
+    <string name="share_zip">Paketi paylaş</string>
+</resources>

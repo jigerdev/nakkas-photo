@@ -1,0 +1,62 @@
+plugins {
+    id "com.android.application"
+}
+
+// Release signing: CI keystore from env (HH_KEYSTORE_PATH + passwords), else the debug key,
+// so `assembleRelease` always yields an installable signed APK.
+def keystorePath = System.getenv("HH_KEYSTORE_PATH")
+def hasReleaseKey = keystorePath != null && !keystorePath.isEmpty() && file(keystorePath).exists()
+
+android {
+    namespace "io.github.jigerdev.nakkas"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "io.github.jigerdev.nakkas"
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName "1.0.0"
+        // Pure Java/WebView, no native code: one universal APK for every ABI.
+        ndk {
+            abiFilters "arm64-v8a", "armeabi-v7a", "x86", "x86_64"
+        }
+    }
+
+    signingConfigs {
+        release {
+            if (hasReleaseKey) {
+                storeFile file(keystorePath)
+                storePassword System.getenv("HH_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("HH_KEY_ALIAS")
+                keyPassword System.getenv("HH_KEY_PASSWORD") ?: System.getenv("HH_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig hasReleaseKey ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    splits {
+        abi {
+            enable false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    androidResources {
+        noCompress += ["js", "css", "html"]
+    }
+}
+
+dependencies {
+    implementation "androidx.core:core:1.13.1"
+}
