@@ -16,6 +16,11 @@ const {
 const fs = require("node:fs");
 const path = require("node:path");
 const { runPhotoJob } = require("./engine");
+const {
+  checkForUpdates,
+  downloadUpdatePackage,
+  applyDownloadedUpdate,
+} = require("./updater");
 
 const ALL_STAGES = ["split", "cms_webp", "camera_jpg", "combined_jpg", "audit_zip"];
 
@@ -29,6 +34,15 @@ let guideWin = null;
 let tray = null;
 let activeJob = null;
 let lastJobState = null;
+let updateState = {
+  status: "idle", // idle | checking | up-to-date | available | downloading | installing | error
+  currentVersion: app.getVersion(),
+  latestVersion: app.getVersion(),
+  percent: 0,
+  message: "",
+  info: null,
+};
+let updateNotifiedVersion = "";
 let macPendingOpenFiles = [];
 let macOpenTimer = null;
 
@@ -444,7 +458,19 @@ function refreshTrayMenu() {
         }))
       : [{ label: "Henüz kayıtlı işlem yok", enabled: false }];
 
+  const updateMenuItems =
+    updateState.status === "available" && updateState.info
+      ? [
+          {
+            label: `⬆️ Güncelleme Geldi: v${updateState.latestVersion} — Şimdi Güncelle`,
+            click: () => triggerInstallUpdate(),
+          },
+          { type: "separator" },
+        ]
+      : [];
+
   const menu = Menu.buildFromTemplate([
+    ...updateMenuItems,
     {
       label: `Dilimli Çark Menüyü Aç (${hk})`,
       click: () => showHud(),
@@ -501,6 +527,14 @@ function refreshTrayMenu() {
       type: "checkbox",
       checked: Boolean(settings.autoStart),
       click: (item) => saveSettings({ autoStart: item.checked }),
+    },
+    {
+      label:
+        updateState.status === "checking"
+          ? "🔄 Güncellemeler Denetleniyor..."
+          : `🔄 Güncellemeleri Denetle (v${app.getVersion()})`,
+      enabled: updateState.status !== "checking" && updateState.status !== "downloading",
+      click: () => performUpdateCheck(true),
     },
     { type: "separator" },
     {
@@ -858,6 +892,106 @@ ipcMain.on("hh:close-guide", (_e, openWheelAfter) => {
     showHud();
   }
 });
+function broadcastUpdateState(patch) {
+  updateState = { ...updateState, ...patch };
+  for (const w of [hudWin, guideWin]) {
+    if (w && !w.isDestroyed()) {
+      w.webContents.send("hh:update-state", updateState);
+    }
+  }
+  refreshTrayMenu();
+}
+
+async function performUpdateCheck(manual = false) {
+  if (updateState.status === "downloading" || updateState.status === "installing") {
+    return updateState;
+  }
+  broadcastUpdateState({ status: "checking", message: "Güncellemeler denetleniyor..." });
+  try {
+    const info = await checkForUpdates(app.getVersion());
+    if (info.hasUpdate) {
+      broadcastUpdateState({
+        status: "available",
+        latestVersion: info.latestVersion,
+        percent: 0,
+        message: `Yeni sürüm hazır: v${info.latestVersion}`,
+        info,
+      });
+      if (Notification.isSupported() && (manual || updateNotifiedVersion !== info.latestVersion)) {
+        updateNotifiedVersion = info.latestVersion;
+        const n = new Notification({
+          title: `Nakkaş v${info.latestVersion} Güncellemesi Geldi!`,
+          body: "Tek tıkla indirip otomatik güncellemek için tıklayın.",
+        });
+        n.on("click", () => showHud());
+        n.show();
+      }
+    } else {
+      broadcastUpdateState({
+        status: "up-to-date",
+        latestVersion: info.latestVersion,
+        message: `Güncel sürüm kullanılıyor (v${app.getVersion()})`,
+        info,
+      });
+      if (manual && Notification.isSupported()) {
+        new Notification({
+          title: "Nakkaş Güncel",
+          body: `En son sürümü (v${app.getVersion()}) kullanıyorsunuz.`,
+        }).show();
+      }
+    }
+  } catch (err) {
+    broadcastUpdateState({
+      status: manual ? "error" : "idle",
+      message: err && err.message ? err.message : "Güncelleme denetlenemedi.",
+    });
+  }
+  return updateState;
+}
+
+async function triggerInstallUpdate() {
+  if (!updateState.info || !updateState.info.hasUpdate) {
+    await performUpdateCheck(true);
+    if (!updateState.info || !updateState.info.hasUpdate) return updateState;
+  }
+  if (!updateState.info.asset) {
+    if (updateState.info.releaseUrl) shell.openExternal(updateState.info.releaseUrl);
+    return updateState;
+  }
+  broadcastUpdateState({
+    status: "downloading",
+    percent: 1,
+    message: `v${updateState.latestVersion} indiriliyor...`,
+  });
+  try {
+    const pkg = await downloadUpdatePackage(updateState.info, (pct) => {
+      broadcastUpdateState({
+        status: "downloading",
+        percent: pct,
+        message: `İndiriliyor... %${pct}`,
+      });
+    });
+    broadcastUpdateState({
+      status: "installing",
+      percent: 100,
+      message: pkg.verified
+        ? "SHA-256 doğrulandı · Güncelleme kuruluyor..."
+        : "Güncelleme kuruluyor...",
+    });
+    applyDownloadedUpdate(pkg.filePath, { app, shell });
+  } catch (err) {
+    broadcastUpdateState({
+      status: "error",
+      message: err && err.message ? err.message : "Güncelleme indirilemedi.",
+    });
+  }
+  return updateState;
+}
+
+ipcMain.handle("hh:get-update-state", () => updateState);
+ipcMain.handle("hh:check-updates", (_e, manual) => performUpdateCheck(Boolean(manual)));
+ipcMain.handle("hh:install-update", () => triggerInstallUpdate());
+
 ipcMain.on("hh:hide-pill", () => {
   if (!activeJob && pillWin && !pillWin.isDestroyed()) {
     pillWin.hide();
@@ -879,6 +1013,10 @@ app.whenReady().then(() => {
   createPillWindow();
   setupTray();
   registerGlobalHotkey(settings.hotkey, "CommandOrControl+Shift+H");
+
+  // Non-blocking auto-update check 4s after launch + every 6 hours
+  setTimeout(() => performUpdateCheck(false), 4000).unref();
+  setInterval(() => performUpdateCheck(false), 6 * 60 * 60 * 1000).unref();
 
   const startupDropped = [...macPendingOpenFiles, ...extractCliPaths(process.argv)];
   macPendingOpenFiles = [];

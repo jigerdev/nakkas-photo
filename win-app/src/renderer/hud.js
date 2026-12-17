@@ -1029,7 +1029,78 @@ window.hhStudio.onHudShown(() => {
   const initial = await window.hhStudio.getSettings();
   if (initial) state = { ...state, ...initial };
   renderAll();
+  if (window.hhStudio.getUpdateState) {
+    renderUpdateBanner(await window.hhStudio.getUpdateState());
+  }
 })();
+
+// Auto-Update Banner UI
+const updateBannerEl = document.getElementById("updateBanner");
+const updateTextEl = document.getElementById("updateText");
+const installUpdateBtnEl = document.getElementById("installUpdateBtn");
+const updateProgressWrapEl = document.getElementById("updateProgressWrap");
+const updateProgressBarEl = document.getElementById("updateProgressBar");
+const checkUpdateBtnEl = document.getElementById("checkUpdateBtn");
+let autoHideUpToDateTimer = null;
+
+function renderUpdateBanner(upd) {
+  if (!updateBannerEl || !upd) return;
+  if (autoHideUpToDateTimer) {
+    clearTimeout(autoHideUpToDateTimer);
+    autoHideUpToDateTimer = null;
+  }
+  updateBannerEl.classList.remove("is-info", "is-error");
+
+  if (upd.status === "available") {
+    updateBannerEl.classList.remove("hidden");
+    updateTextEl.textContent = `⬆️ Güncelleme geldi: v${upd.latestVersion}`;
+    installUpdateBtnEl.classList.remove("hidden");
+    installUpdateBtnEl.disabled = false;
+    installUpdateBtnEl.textContent = "Şimdi Güncelle";
+    updateProgressWrapEl.classList.add("hidden");
+  } else if (upd.status === "downloading" || upd.status === "installing") {
+    updateBannerEl.classList.remove("hidden");
+    updateTextEl.textContent = upd.message || `İndiriliyor... %${upd.percent || 0}`;
+    installUpdateBtnEl.classList.remove("hidden");
+    installUpdateBtnEl.disabled = true;
+    installUpdateBtnEl.textContent = upd.status === "installing" ? "Kuruluyor…" : `%${upd.percent || 0}`;
+    updateProgressWrapEl.classList.remove("hidden");
+    updateProgressBarEl.style.width = `${Math.max(4, upd.percent || 0)}%`;
+  } else if (upd.status === "checking") {
+    updateBannerEl.classList.add("is-info");
+    updateBannerEl.classList.remove("hidden");
+    updateTextEl.textContent = "Güncellemeler denetleniyor…";
+    installUpdateBtnEl.classList.add("hidden");
+    updateProgressWrapEl.classList.add("hidden");
+  } else if (upd.status === "up-to-date") {
+    updateBannerEl.classList.add("is-info");
+    updateBannerEl.classList.remove("hidden");
+    updateTextEl.textContent = `✓ Sürüm güncel (v${upd.currentVersion || "1.0.0"})`;
+    installUpdateBtnEl.classList.add("hidden");
+    updateProgressWrapEl.classList.add("hidden");
+    autoHideUpToDateTimer = setTimeout(() => updateBannerEl.classList.add("hidden"), 3500);
+  } else if (upd.status === "error") {
+    updateBannerEl.classList.add("is-error");
+    updateBannerEl.classList.remove("hidden");
+    updateTextEl.textContent = upd.message || "Güncelleme hatası";
+    installUpdateBtnEl.classList.remove("hidden");
+    installUpdateBtnEl.disabled = false;
+    installUpdateBtnEl.textContent = "Tekrar Dene";
+    updateProgressWrapEl.classList.add("hidden");
+  } else {
+    updateBannerEl.classList.add("hidden");
+  }
+}
+
+if (checkUpdateBtnEl && window.hhStudio.checkForUpdates) {
+  checkUpdateBtnEl.addEventListener("click", () => window.hhStudio.checkForUpdates(true));
+}
+if (installUpdateBtnEl && window.hhStudio.installUpdate) {
+  installUpdateBtnEl.addEventListener("click", () => window.hhStudio.installUpdate());
+}
+if (window.hhStudio.onUpdateState) {
+  window.hhStudio.onUpdateState((upd) => renderUpdateBanner(upd));
+}
 
 // Native <select> popups blur the HUD on Windows; tell main to ignore that blur while one is open.
 document.querySelectorAll("select").forEach((sel) => {

@@ -44,3 +44,4 @@
 - **Complete AI & GPS Metadata Sanitizer:** Removes C2PA, JUMBF, XMP, IPTC, PNG prompt chunks, and GPS coordinates, writing paired camera EXIF profiles with automated verification reports (`report.md` & `report.json`).
 - **Auto Before | After Side-by-Side Splitter:** Splits wide composite images along center dividers while preserving portrait photos in mixed folders.
 - **9 Output Formats + `.HEIC` Input:** Batch conversion to `WEBP`, `JPG`, `PNG`, `AVIF`, `TIFF`, `BMP`, `ICO`, `GIF`, and `PDF`, with Smart Usage Advisor presets, persistent memory profiles, and an interactive 4-step guide.
+- **Built-In SHA-256 Verified Auto-Updater:** Background update notifications with 1-click in-app upgrade across Windows (Installer & Portable), macOS, Linux, and Android.

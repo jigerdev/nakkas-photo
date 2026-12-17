@@ -18,9 +18,25 @@
     <aside class="inspector-panel" id="inspectorPanel">
       <div class="insp-title-row">
         <span id="inspTitle" class="truncate-title">Hepsini Toplu Yap</span>
-        <button type="button" class="guide-pill-btn" id="openGuideBtn" title="Adım Adım Kullanım Kılavuzu & Akıllı Kurulum">
-          ? Kılavuz
-        </button>
+        <div class="title-actions">
+          <button type="button" class="guide-pill-btn" id="checkUpdateBtn" title="Yeni sürüm var mı kontrol et">
+            ↻ Sürüm
+          </button>
+          <button type="button" class="guide-pill-btn" id="openGuideBtn" title="Adım Adım Kullanım Kılavuzu & Akıllı Kurulum">
+            ? Kılavuz
+          </button>
+        </div>
+      </div>
+
+      <!-- Auto-Update Notification Banner -->
+      <div class="update-banner hidden" id="updateBanner">
+        <div class="upd-row">
+          <span class="upd-text" id="updateText">Yeni sürüm geldi!</span>
+          <button type="button" class="upd-action-btn" id="installUpdateBtn">Güncelle</button>
+        </div>
+        <div class="upd-progress hidden" id="updateProgressWrap">
+          <div class="upd-progress-bar" id="updateProgressBar"></div>
+        </div>
       </div>
 
       <!-- Smart Advisor: Nerede Kullanacaksın? -->

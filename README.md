@@ -53,6 +53,8 @@ Grab the prebuilt, zero-dependency package for your device from [**Releases (`v1
   - Detects vertical dividers/gutters across composite wide images (`W/H >= 1.22`), trims center border artifacts, and pairs `before` / `after` shots with deterministic camera profiles and `+6–12 month` capture intervals while keeping portrait images intact.
 - **9 Output Formats + Smart Usage Advisor & Memory Profiles:**
   - Convert batches into `WEBP`, `JPG`, `PNG`, `AVIF`, `TIFF`, `BMP`, `ICO`, `GIF`, and `PDF`, with built-in purpose presets (*Web/CMS, Social 4:5, Messaging/Deck, Print/Archive, Full 9-Format Suite*), persistent custom profiles, and a 4-step interactive live-preview guide.
+- **Built-In SHA-256 Verified Auto-Updater:**
+  - Automatically checks GitHub Releases for new versions in the background, notifies with a 1-click **"Update Now"** banner & system tray alert, verifies the downloaded package against `SHA256SUMS.txt`, and upgrades in place across Windows (Installer & Portable), macOS (`.dmg`), Linux (`.deb` & `.AppImage`), and Android (`.apk`).
 
 ---
 

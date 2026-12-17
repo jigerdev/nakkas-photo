@@ -176,6 +176,82 @@ html, body {
   color: var(--lime);
 }
 
+.title-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.update-banner {
+  margin-bottom: 8px;
+  padding: 7px 9px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, rgba(56, 214, 154, 0.18), rgba(76, 194, 255, 0.14));
+  border: 1px solid rgba(56, 214, 154, 0.48);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+}
+
+.update-banner.is-info {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.update-banner.is-error {
+  background: rgba(242, 107, 99, 0.15);
+  border-color: rgba(242, 107, 99, 0.45);
+}
+
+.upd-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.upd-text {
+  font-size: 10.6px;
+  font-weight: 600;
+  color: #eafff5;
+  line-height: 1.25;
+}
+
+.upd-action-btn {
+  border: none;
+  border-radius: 4px;
+  background: #38d69a;
+  color: #071912;
+  font-size: 10.4px;
+  font-weight: 800;
+  padding: 4px 9px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: filter 150ms ease, transform 120ms ease;
+}
+
+.upd-action-btn:hover {
+  filter: brightness(1.08);
+}
+
+.upd-action-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.upd-progress {
+  margin-top: 6px;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.upd-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #38d69a, #4cc2ff);
+  transition: width 160ms ease;
+}
+
 .insp-settings-grid {
   display: grid;
   grid-template-columns: 58px 1fr;

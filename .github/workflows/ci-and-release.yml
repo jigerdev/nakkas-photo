@@ -63,6 +63,9 @@ jobs:
           '
           fi
 
+      - name: Run Auto-Updater Security & SHA-256 Verification Tests
+        run: node win-app/test-updater.mjs
+
       - name: Run Embedded Runtime + Electron Engine Torture Test (Turkish Paths, HEIC, Corrupt Files, 9 Formats)
         shell: bash
         run: |

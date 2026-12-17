@@ -10,6 +10,10 @@ const path = require("node:path");
  */
 exports.default = async function afterPack(context) {
   if (context.electronPlatformName === "darwin" && process.platform === "darwin") {
+    // Skip signing intermediate @electron/universal *-temp bundles (otherwise _CodeSignature XML SHAs differ before lipo merge)
+    if (context.appOutDir.includes("universal") && context.appOutDir.endsWith("-temp")) {
+      return;
+    }
     const { execFileSync } = require("node:child_process");
     const appDirEntry = fs.readdirSync(context.appOutDir).find((f) => f.endsWith(".app"));
     if (appDirEntry) {

@@ -38,6 +38,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -49,14 +50,22 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+
+import javax.net.ssl.HttpsURLConnection;
 
 public class MainActivity extends Activity {
 
     static final String START_URL = "file:///android_asset/www/index.html";
     private static final String ASSET_ROOT = "file:///android_asset/www/";
     private static final String OUTPUT_DIR = "Nakkas-Outputs";
+    private static final String APP_VERSION = "1.0.0";
+    private static final String RELEASE_API_URL = "https://api.github.com/repos/jigerdev/nakkas-photo/releases/latest";
+    private static final String ALLOWED_RELEASE_PREFIX = "https://github.com/jigerdev/nakkas-photo/releases/";
     private static final int REQ_PICK = 41;
     private static final int REQ_STORAGE = 42;
     private static final long MAX_SHARE_BYTES = 150L * 1024 * 1024;
@@ -206,6 +215,7 @@ public class MainActivity extends Activity {
         public void onPageFinished(WebView view, String url) {
             pageReady = true;
             notifyShared();
+            checkForUpdatesAsync(false);
         }
     }
 
@@ -325,6 +335,96 @@ public class MainActivity extends Activity {
         public void clearPendingShares() {
             synchronized (pendingShares) { pendingShares.clear(); }
         }
+
+        @JavascriptInterface
+        public void checkUpdatesManual() {
+            checkForUpdatesAsync(true);
+        }
+
+        @JavascriptInterface
+        public boolean openUpdateDownload(String url) {
+            if (url == null || !url.startsWith(ALLOWED_RELEASE_PREFIX)) return false;
+            runOnUiThread(() -> {
+                try {
+                    Intent view = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                    view.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(view);
+                } catch (ActivityNotFoundException e) {
+                    Toast.makeText(MainActivity.this, "Tarayıcı açılamadı", Toast.LENGTH_SHORT).show();
+                }
+            });
+            return true;
+        }
+    }
+
+    private static int compareSemver(String a, String b) {
+        String[] pa = a.replaceFirst("^[vV]", "").split("-")[0].split("\\.");
+        String[] pb = b.replaceFirst("^[vV]", "").split("-")[0].split("\\.");
+        for (int i = 0; i < 3; i++) {
+            int va = 0, vb = 0;
+            try { if (i < pa.length) va = Integer.parseInt(pa[i]); } catch (NumberFormatException ignored) {}
+            try { if (i < pb.length) vb = Integer.parseInt(pb[i]); } catch (NumberFormatException ignored) {}
+            if (va != vb) return va > vb ? 1 : -1;
+        }
+        return 0;
+    }
+
+    private void checkForUpdatesAsync(final boolean manual) {
+        new Thread(() -> {
+            HttpsURLConnection conn = null;
+            try {
+                conn = (HttpsURLConnection) new URL(RELEASE_API_URL).openConnection();
+                conn.setRequestMethod("GET");
+                conn.setConnectTimeout(8000);
+                conn.setReadTimeout(10000);
+                conn.setRequestProperty("User-Agent", "Nakkas-Android/1.0");
+                conn.setRequestProperty("Accept", "application/vnd.github+json");
+                if (conn.getResponseCode() != HttpURLConnection.HTTP_OK) {
+                    if (manual) emitUpdateJs(false, APP_VERSION, "", true);
+                    return;
+                }
+                String body = new String(readAll(conn.getInputStream()), StandardCharsets.UTF_8);
+                JSONObject rel = new JSONObject(body);
+                String tag = rel.optString("tag_name", "").replaceFirst("^[vV]", "");
+                if (tag.isEmpty()) return;
+                boolean hasUpdate = compareSemver(tag, APP_VERSION) > 0;
+                String dlUrl = rel.optString("html_url", ALLOWED_RELEASE_PREFIX + "latest");
+                JSONArray assets = rel.optJSONArray("assets");
+                if (assets != null) {
+                    for (int i = 0; i < assets.length(); i++) {
+                        JSONObject a = assets.optJSONObject(i);
+                        if (a != null && a.optString("name", "").endsWith(".apk")) {
+                            String candidate = a.optString("browser_download_url", "");
+                            if (candidate.startsWith(ALLOWED_RELEASE_PREFIX)) {
+                                dlUrl = candidate;
+                                break;
+                            }
+                        }
+                    }
+                }
+                if (hasUpdate || manual) {
+                    emitUpdateJs(hasUpdate, tag, dlUrl, false);
+                }
+            } catch (Exception ignored) {
+                if (manual) emitUpdateJs(false, APP_VERSION, "", true);
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+        }, "nakkas-updater").start();
+    }
+
+    private void emitUpdateJs(final boolean hasUpdate, final String latest, final String url, final boolean err) {
+        runOnUiThread(() -> {
+            if (webView == null || !pageReady) return;
+            try {
+                JSONObject o = new JSONObject();
+                o.put("hasUpdate", hasUpdate);
+                o.put("latestVersion", latest);
+                o.put("url", url);
+                o.put("error", err);
+                webView.evaluateJavascript("window.hhOnUpdate&&window.hhOnUpdate(" + o.toString() + ")", null);
+            } catch (JSONException ignored) {}
+        });
     }
 
     // ------------------------------------------------------------------ saving

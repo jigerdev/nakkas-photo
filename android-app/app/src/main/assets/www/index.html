@@ -14,10 +14,18 @@
       <span class="brand-mark" data-icon="w-formats"></span>
       <div><h1>Nakkaş</h1><small>Nakkas Studio · %100 cihaz içinde</small></div>
     </div>
-    <button id="guideBtn" class="icon-btn" aria-label="Kullanım kılavuzu"><span data-icon="help"></span></button>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button id="checkUpdBtn" class="icon-btn" aria-label="Güncellemeleri denetle" title="Güncellemeleri denetle">↻</button>
+      <button id="guideBtn" class="icon-btn" aria-label="Kullanım kılavuzu"><span data-icon="help"></span></button>
+    </div>
   </header>
 
   <main>
+    <div id="updateBanner" class="banner" hidden>
+      <span>⬆️</span><span id="updateText">Yeni sürüm geldi!</span>
+      <button id="updateGo" class="mini lime">Güncelle</button><button id="updateDrop" class="mini" aria-label="Kapat">✕</button>
+    </div>
+
     <div id="shareBanner" class="banner" hidden>
       <span data-icon="archive"></span><span id="shareText"></span>
       <button id="shareGo" class="mini lime">Uygula</button><button id="shareDrop" class="mini" aria-label="Paylaşılanları bırak">✕</button>

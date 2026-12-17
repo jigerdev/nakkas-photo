@@ -333,7 +333,27 @@
     $("guideClose").addEventListener("click", () => { $("guide").hidden = true; });
     $("guidePrev").addEventListener("click", () => { gStep = Math.max(0, gStep - 1); renderGuide(); });
     $("guideNext").addEventListener("click", () => { if (gStep === GUIDE.length - 1) { $("guide").hidden = true; return; } gStep++; renderGuide(); });
+    $("checkUpdBtn").addEventListener("click", () => {
+      if (Bridge && Bridge.checkUpdatesManual) { toast("Güncellemeler denetleniyor…"); Bridge.checkUpdatesManual(); }
+      else toast("Sürüm güncel (v1.0.0)");
+    });
+    $("updateGo").addEventListener("click", () => {
+      if (Bridge && Bridge.openUpdateDownload && state.updateUrl) Bridge.openUpdateDownload(state.updateUrl);
+    });
+    $("updateDrop").addEventListener("click", () => { $("updateBanner").hidden = true; });
   }
+
+  window.hhOnUpdate = function (info) {
+    if (!info) return;
+    if (info.error) { toast("Güncelleme sunucusuna ulaşılamadı", true); return; }
+    if (info.hasUpdate && info.url) {
+      state.updateUrl = info.url;
+      $("updateText").textContent = `Yeni sürüm geldi: Nakkaş v${info.latestVersion}`;
+      $("updateBanner").hidden = false;
+    } else {
+      toast(`✓ Sürüm güncel (v${info.latestVersion || "1.0.0"})`);
+    }
+  };
 
   buildWheel();
   wire();

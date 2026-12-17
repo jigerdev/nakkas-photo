@@ -26,6 +26,14 @@ contextBridge.exposeInMainWorld("hhStudio", {
   closeGuide: (openWheelAfter) => ipcRenderer.send("hh:close-guide", Boolean(openWheelAfter)),
   openPath: (targetPath) => ipcRenderer.invoke("hh:open-path", targetPath),
   revealInFolder: (targetPath) => ipcRenderer.invoke("hh:reveal-path", targetPath),
+  getUpdateState: () => ipcRenderer.invoke("hh:get-update-state"),
+  checkForUpdates: (manual) => ipcRenderer.invoke("hh:check-updates", Boolean(manual)),
+  installUpdate: () => ipcRenderer.invoke("hh:install-update"),
+  onUpdateState: (cb) => {
+    const fn = (_e, data) => cb(data);
+    ipcRenderer.on("hh:update-state", fn);
+    return () => ipcRenderer.removeListener("hh:update-state", fn);
+  },
   onSettingsUpdated: (cb) => {
     const fn = (_e, data) => cb(data);
     ipcRenderer.on("hh:settings", fn);
