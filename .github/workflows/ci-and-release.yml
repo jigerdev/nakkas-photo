@@ -12,6 +12,10 @@ on:
         description: "Release tag (e.g. v1.0.0) to publish RustDesk-style Nakkaş packages to"
         required: false
         default: ""
+      platforms:
+        description: "Platforms to build (all, or comma-separated: windows,macos,linux,android)"
+        required: false
+        default: "all"
 
 jobs:
   test-3-os:
@@ -20,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -120,7 +124,7 @@ jobs:
 
   build-windows-all:
     name: Build Windows EXEs (x86_64, aarch64, x86 + Portable)
-    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    if: (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') && (inputs.platforms == '' || inputs.platforms == 'all' || contains(inputs.platforms, 'windows'))
     runs-on: windows-latest
     permissions:
       contents: write
@@ -169,8 +173,8 @@ jobs:
 
   build-macos-all:
     name: Build macOS DMGs (universal, aarch64, x86_64)
-    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
-    runs-on: macos-latest
+    if: (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') && (inputs.platforms == '' || inputs.platforms == 'all' || contains(inputs.platforms, 'macos'))
+    runs-on: macos-15-intel
     permissions:
       contents: write
     env:
@@ -242,7 +246,7 @@ jobs:
 
   build-linux-all:
     name: Build Linux Packages (x86_64.deb, x86_64.AppImage, cli.zip)
-    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    if: (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') && (inputs.platforms == '' || inputs.platforms == 'all' || contains(inputs.platforms, 'linux'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -275,9 +279,10 @@ jobs:
           b.prepare_unix_runtime("linux-x64", b.UNIX_TARGETS["linux-x64"], et)
           '
           mkdir -p release-out
+          rm -rf win-app/dist/*
           (cd win-app && npx electron-builder --linux AppImage deb --x64)
-          cp -v win-app/dist/nakkas-1.0.0-x64.AppImage release-out/nakkas-1.0.0-x86_64.AppImage
-          cp -v win-app/dist/nakkas-1.0.0-x64.deb      release-out/nakkas-1.0.0-x86_64.deb
+          cp -v win-app/dist/*.AppImage release-out/nakkas-1.0.0-x86_64.AppImage
+          cp -v win-app/dist/*.deb      release-out/nakkas-1.0.0-x86_64.deb
           chmod +x release-out/nakkas-1.0.0-x86_64.AppImage
 
           uv run python -c '
@@ -313,7 +318,7 @@ jobs:
 
   build-android-apk:
     name: Build Signed Android Universal APK (nakkas-1.0.0-universal.apk)
-    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    if: (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') && (inputs.platforms == '' || inputs.platforms == 'all' || contains(inputs.platforms, 'android'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -367,9 +372,9 @@ jobs:
           path: release-out/*.apk
 
   publish-release-packages:
-    name: Publish Clean RustDesk-Style Release Assets
+    name: Finalize Release Checksums (SHA256SUMS.txt)
     needs: [build-windows-all, build-macos-all, build-linux-all, build-android-apk]
-    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
+    if: always() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != ''))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -378,35 +383,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download All Built Artifacts
-        uses: actions/download-artifact@v4
-        with:
-          path: collected
-          merge-multiple: true
-
-      - name: Replace Old Assets & Upload Clean RustDesk-Style Nakkaş Assets
+      - name: Generate Complete SHA256SUMS Across All Release Binaries & Update Release Notes
         shell: bash
         run: |
           TAG="${{ inputs.release_tag }}"
           if [ -z "$TAG" ]; then
             TAG="${GITHUB_REF_NAME}"
           fi
-          echo "Publishing clean Nakkaş assets to release: $TAG"
-          (cd collected && rm -f SHA256SUMS.txt && sha256sum nakkas-* > SHA256SUMS.txt && cat SHA256SUMS.txt)
-          ls -lh collected/
-
-          # Remove legacy HH-Photo-Studio-* or hh-photo-* assets if present
-          OLD_ASSETS=$(gh release view "$TAG" --json assets -q '.assets[].name' || true)
-          for asset in $OLD_ASSETS; do
-            case "$asset" in
-              HH-Photo-Studio-*|hh-photo-*)
-                echo "Deleting legacy asset: $asset"
-                gh release delete-asset "$TAG" "$asset" --yes || true
-                ;;
-            esac
-          done
-
-          gh release upload "$TAG" collected/* --clobber
+          mkdir -p all-assets
+          gh release download "$TAG" -D all-assets --clobber
+          (cd all-assets && rm -f SHA256SUMS.txt && sha256sum nakkas-* > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          gh release upload "$TAG" all-assets/SHA256SUMS.txt --clobber
           gh release edit "$TAG" \
             --title "Nakkaş 1.0.0" \
             --notes-file .github/RELEASE-NOTES.md
