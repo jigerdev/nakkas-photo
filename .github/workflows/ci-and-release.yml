@@ -164,7 +164,7 @@ jobs:
         shell: bash
         run: |
           VER=$(node -p "require('./package.json').version")
-          npx electron-builder --win nsis portable --x64 --arm64 --ia32
+          npx electron-builder --win nsis portable --x64 --arm64 --ia32 --publish never
           mkdir -p ../release-out
           cp -v "dist/nakkas-${VER}-x64.exe"            "../release-out/nakkas-${VER}-x86_64.exe"
           cp -v "dist/nakkas-${VER}-x64-portable.exe"   "../release-out/nakkas-${VER}-x86_64-portable.exe"
@@ -246,7 +246,7 @@ jobs:
             rm -rf "$stage_dir"
           }
 
-          npx electron-builder --mac dir --arm64 --x64
+          npx electron-builder --mac dir --arm64 --x64 --publish never
           ARM_APP=$(find dist/mac-arm64 -maxdepth 1 -name "*.app" | head -n 1)
           X64_APP=$(find dist/mac -maxdepth 1 -name "*.app" | head -n 1)
           test -n "$ARM_APP" && test -n "$X64_APP"
@@ -254,7 +254,7 @@ jobs:
           make_dmg "$X64_APP" "../release-out/nakkas-${VER}-x86_64.dmg"
 
           rm -rf dist/*
-          npx electron-builder --mac dir --universal -c.extraResources=[]
+          npx electron-builder --mac dir --universal -c.extraResources=[] --publish never
           UNI_APP=$(find dist/mac-universal -maxdepth 1 -name "*.app" | head -n 1)
           test -n "$UNI_APP"
           cp -R vendor/runtime-mac-arm64 "$UNI_APP/Contents/Resources/runtime-mac-arm64"
@@ -319,7 +319,7 @@ jobs:
           VER=$(node -p "require('./win-app/package.json').version")
           mkdir -p release-out
           rm -rf win-app/dist/*
-          (cd win-app && npx electron-builder --linux AppImage deb --x64)
+          (cd win-app && npx electron-builder --linux AppImage deb --x64 --publish never)
           cp -v win-app/dist/*.AppImage "release-out/nakkas-${VER}-x86_64.AppImage"
           cp -v win-app/dist/*.deb      "release-out/nakkas-${VER}-x86_64.deb"
           chmod +x "release-out/nakkas-${VER}-x86_64.AppImage"
