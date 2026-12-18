@@ -74,7 +74,7 @@ def download(url: str, dest: Path, min_bytes: int = 200_000) -> Path:
 def fetch_pypi_wheel(pkg: str, wheel_tags: tuple[str, ...], cache_subdir: Path) -> Path:
     cache_subdir.mkdir(parents=True, exist_ok=True)
     prefix = pkg.lower().replace("-", "_")
-    existing = list(cache_subdir.glob(f"{prefix}*.whl"))
+    existing = list(cache_subdir.glob(f"{prefix}-*.whl"))
     if existing:
         return existing[0]
 

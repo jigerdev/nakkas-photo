@@ -96,7 +96,7 @@ def setup_embedded_python(target_rt_dir: Path | None = None, arch: str = "x64") 
     wheels_dir.mkdir(parents=True, exist_ok=True)
 
     for pkg in cfg["packages"]:
-        if not list(wheels_dir.glob(f"{pkg}*.whl")):
+        if not list(wheels_dir.glob(f"{pkg}-*.whl")):
             meta_url = f"https://pypi.org/pypi/{pkg.replace('_', '-')}/json"
             with urllib.request.urlopen(meta_url, timeout=60) as r:
                 data = json.load(r)
