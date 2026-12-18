@@ -1,11 +1,11 @@
-; Nakkaş 1.0.1 — Modern UI 2 Windows 10/11 Setup Script
+; Nakkaş 1.0.2 — Modern UI 2 Windows 10/11 Setup Script
 Unicode True
 SetCompressor /SOLID lzma
 SetCompressorDictSize 32
 
 !define APP_NAME "Nakkaş"
 !define APP_EXE "Nakkas.exe"
-!define APP_VERSION "1.0.1"
+!define APP_VERSION "1.0.2"
 !define APP_PUBLISHER "Nakkaş Studio"
 !define APP_URL "https://github.com/jigerdev/nakkas-photo"
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Nakkas"
@@ -17,7 +17,7 @@ InstallDirRegKey HKCU "Software\Nakkas" "InstallLocation"
 RequestExecutionLevel user
 BrandingText "${APP_PUBLISHER} — github.com/jigerdev/nakkas-photo"
 
-VIProductVersion "1.0.1.0"
+VIProductVersion "1.0.2.0"
 VIAddVersionKey "ProductName" "${APP_NAME}"
 VIAddVersionKey "CompanyName" "${APP_PUBLISHER}"
 VIAddVersionKey "LegalCopyright" "Copyright (c) 2026 ${APP_PUBLISHER}"

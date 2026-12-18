@@ -1,5 +1,5 @@
 ================================================================================
-NAKKAS v1.0.1 — README
+NAKKAS v1.0.2 — README
 Offline AI Metadata Remover, EXIF & GPS Scrubber, Before/After Splitter
 and 9-Format Batch Image Converter
 Free for Personal Use · Source-Available · 100% Offline
@@ -35,33 +35,33 @@ nothing is uploaded.
 
 2. WHICH FILE SHOULD I DOWNLOAD? (NO PYTHON OR EXIFTOOL TO INSTALL)
 -------------------------------------------------------------------
-Release page: https://github.com/jigerdev/nakkas-photo/releases/tag/v1.0.1
+Release page: https://github.com/jigerdev/nakkas-photo/releases/tag/v1.0.2
 
 [Windows]
-  * nakkas-1.0.1-x86_64.exe           -> Windows 10/11 64-bit Installer (Recommended)
-  * nakkas-1.0.1-x86_64-portable.exe  -> Windows 10/11 64-bit Portable (no install)
-  * nakkas-1.0.1-aarch64.exe          -> Windows 11 on ARM Installer (Snapdragon/Surface)
-  * nakkas-1.0.1-aarch64-portable.exe -> Windows 11 on ARM Portable
-  * nakkas-1.0.1-x86.exe              -> Legacy 32-bit Windows Installer
-  * nakkas-1.0.1-x86-portable.exe     -> Legacy 32-bit Windows Portable
+  * nakkas-1.0.2-x86_64.exe           -> Windows 10/11 64-bit Installer (Recommended)
+  * nakkas-1.0.2-x86_64-portable.exe  -> Windows 10/11 64-bit Portable (no install)
+  * nakkas-1.0.2-aarch64.exe          -> Windows 11 on ARM Installer (Snapdragon/Surface)
+  * nakkas-1.0.2-aarch64-portable.exe -> Windows 11 on ARM Portable
+  * nakkas-1.0.2-x86.exe              -> Legacy 32-bit Windows Installer
+  * nakkas-1.0.2-x86-portable.exe     -> Legacy 32-bit Windows Portable
 
 [macOS]
-  * nakkas-1.0.1-universal.dmg        -> Every Mac: Apple Silicon M1-M4 + Intel (Recommended)
-  * nakkas-1.0.1-aarch64.dmg          -> Apple Silicon only (M1 / M2 / M3 / M4)
-  * nakkas-1.0.1-x86_64.dmg           -> Intel Mac only
+  * nakkas-1.0.2-universal.dmg        -> Every Mac: Apple Silicon M1-M4 + Intel (Recommended)
+  * nakkas-1.0.2-aarch64.dmg          -> Apple Silicon only (M1 / M2 / M3 / M4)
+  * nakkas-1.0.2-x86_64.dmg           -> Intel Mac only
 
 [Android]
-  * nakkas-1.0.1-universal.apk        -> Android 7.0 - 16, all CPUs
+  * nakkas-1.0.2-universal.apk        -> Android 7.0 - 16, all CPUs
                                          (allow "Install unknown apps")
 
 [Linux]
-  * nakkas-1.0.1-x86_64.deb           -> Ubuntu / Debian / Mint
-                                         sudo apt install ./nakkas-1.0.1-x86_64.deb
-  * nakkas-1.0.1-x86_64.AppImage      -> Any 64-bit distro
-                                         chmod +x nakkas-1.0.1-x86_64.AppImage
+  * nakkas-1.0.2-x86_64.deb           -> Ubuntu / Debian / Mint
+                                         sudo apt install ./nakkas-1.0.2-x86_64.deb
+  * nakkas-1.0.2-x86_64.AppImage      -> Any 64-bit distro
+                                         chmod +x nakkas-1.0.2-x86_64.AppImage
 
 [CLI]
-  * nakkas-1.0.1-cli.zip              -> Python CLI + batch scripts
+  * nakkas-1.0.2-cli.zip              -> Python CLI + batch scripts
                                          (needs uv and ExifTool on PATH)
 
 [Checksums]

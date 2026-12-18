@@ -11,24 +11,23 @@
   <div id="backdrop" class="wheel-stage">
     <!-- Connected Leader Line SVG -->
     <svg class="leader-svg" viewBox="0 0 980 760" aria-hidden="true">
-      <line id="leaderLine" x1="306" y1="246" x2="432" y2="246" class="leader-line" />
+      <line id="leaderLine" x1="306" y1="320" x2="432" y2="320" class="leader-line" />
     </svg>
 
-    <!-- Left Flat Dark HUD Smart Advisor, Formats & Memory Panel -->
+    <!-- Clean, Minimal Left Quick Card -->
     <aside class="inspector-panel" id="inspectorPanel">
       <div class="insp-title-row">
-        <span id="inspTitle" class="truncate-title">Hepsini Toplu Yap</span>
+        <div class="insp-head-left">
+          <div class="sector-badge mini-badge" id="inspIconBadge"></div>
+          <span id="inspTitle" class="truncate-title">Tam Paket</span>
+        </div>
         <div class="title-actions">
-          <button type="button" class="guide-pill-btn" id="checkUpdateBtn" title="Yeni sürüm var mı kontrol et">
-            ↻ Sürüm
-          </button>
-          <button type="button" class="guide-pill-btn" id="openGuideBtn" title="Adım Adım Kullanım Kılavuzu & Akıllı Kurulum">
-            ? Kılavuz
-          </button>
+          <button type="button" class="icon-pill-btn" id="checkUpdateBtn" title="Güncellemeleri denetle">↻</button>
+          <button type="button" class="icon-pill-btn" id="openGuideBtn" title="Kullanım Kılavuzu">?</button>
         </div>
       </div>
 
-      <!-- Auto-Update Notification Banner -->
+      <!-- Auto-Update Notification Banner (visible only when checking / update available) -->
       <div class="update-banner hidden" id="updateBanner">
         <div class="upd-row">
           <span class="upd-text" id="updateText">Yeni sürüm geldi!</span>
@@ -39,77 +38,60 @@
         </div>
       </div>
 
-      <!-- Smart Advisor: Nerede Kullanacaksın? -->
-      <div class="insp-section-label">Nerede Kullanacaksın? (Akıllı Öneri)</div>
-      <select id="purposeSelect" class="dark-select">
-        <option value="all_suite">★ Her Yer İçin Tam Paket (Önerilen)</option>
-        <option value="web_cms">🌐 Web Sitesi / CMS &amp; SEO</option>
-        <option value="social_ads">📱 Instagram / Sosyal Medya (4:5)</option>
-        <option value="whatsapp_consult">💬 WhatsApp &amp; Hasta Sunumu</option>
-        <option value="print_archive">🖨️ Baskı / Klinik Arşiv &amp; Katalog</option>
-        <option value="all_formats_9">🧩 Tüm 9 Resim Formatına Çevir</option>
-        <option value="custom">⚙️ Kendi Özel Seçimim</option>
-      </select>
-      <div class="advisor-tip" id="advisorTip">
-        <i data-icon="bulb" class="tip-ico"></i> <b>Öneri:</b> WebP + Kamera JPG + Birleşik Sunum birlikte üretilir.
+      <!-- Single Unified Purpose & Saved Profiles Selector -->
+      <label class="insp-section-label" for="purposeSelect">Nerede Kullanacaksın?</label>
+      <select id="purposeSelect" class="dark-select"></select>
+      <div class="summary-chip" id="summaryChip">WEBP + JPG · Orijinal · 0 AI / 0 GPS</div>
+
+      <!-- Primary 1-Click Actions -->
+      <div class="primary-actions">
+        <button type="button" class="quick-btn lime big" id="pickFolderBtn">
+          <i data-icon="folder" class="btn-ico"></i><span>Klasör Seç</span>
+        </button>
+        <button type="button" class="quick-btn big" id="pickZipBtn">
+          <span>Fotoğraf / ZIP</span>
+        </button>
       </div>
 
-      <!-- Sector & Shortcut Settings (2-column reWASD style) -->
-      <div class="insp-settings-grid">
-        <div class="insp-icon-box">
-          <div class="sector-badge" id="inspIconBadge"></div>
+      <!-- Clean Collapsible Advanced Drawer (Closed by default!) -->
+      <button type="button" class="adv-toggle-btn" id="advToggleBtn" aria-expanded="false">
+        <span>Ayarlar &amp; Ek Formatlar</span>
+        <span class="adv-arrow" id="advArrow">▾</span>
+      </button>
+
+      <div class="adv-drawer hidden" id="advDrawer">
+        <div class="insp-section-label">
+          <span>Çıktı Formatları</span>
+          <button type="button" class="tiny-link-btn" id="toggleAllFormatsBtn">Tümü / Sıfırla</button>
         </div>
-        <div class="insp-actions-stack">
-          <button type="button" class="flat-row-btn" id="recordHotkeyBtn" title="Tıkla ve yeni kısayol tuşlarına bas">
-            <span>Tuş: <b id="hotkeyLabel">Ctrl+Shift+H</b></span>
-            <span class="chev">&gt;</span>
-          </button>
+        <div class="formats-grid" id="formatsGrid"></div>
+
+        <div class="adv-two-col">
           <button type="button" class="flat-row-btn" id="cycleFitBtn" title="Kadraj oranını değiştir">
             <span>Kadraj: <b id="fitLabel">Orijinal</b></span>
-            <span class="chev">&gt;</span>
+          </button>
+          <button type="button" class="flat-row-btn" id="recordHotkeyBtn" title="Yeni kısayol atamak için tıkla">
+            <span>Tuş: <b id="hotkeyLabel">Ctrl+Shift+H</b></span>
           </button>
         </div>
-      </div>
 
-      <!-- Toplu Halkalar (3x2 Sector Control) -->
-      <div class="insp-section-label">
-        <span>Toplu Halkalar</span>
-        <span class="muted-tag" id="inspBatchCount">5/5 Aktif</span>
-      </div>
-      <div class="sector-control-grid" id="sectorControlGrid"></div>
-
-      <!-- All 9 Image Formats Multi-Select Matrix -->
-      <div class="insp-section-label">
-        <span>Ekstra Formatlar ( Tüm Formatlar )</span>
-        <button type="button" class="tiny-link-btn" id="toggleAllFormatsBtn">Tümü / Sıfırla</button>
-      </div>
-      <div class="formats-grid" id="formatsGrid"></div>
-
-      <!-- Persistent Memory Presets -->
-      <div class="insp-section-label">
-        <span><i data-icon="save" class="lbl-ico"></i> Hafızadaki Profiller</span>
-        <button type="button" class="tiny-link-btn" id="showSavePresetBtn">+ Hafızaya Kaydet</button>
-      </div>
-      <div class="preset-bar">
-        <select id="presetSelect" class="dark-select compact"></select>
-      </div>
-      <div class="save-preset-inline hidden" id="savePresetBox">
-        <input type="text" id="presetNameInput" placeholder="Profil adı (örn. Haftalık Paket)" maxlength="40" />
-        <button type="button" class="quick-btn lime mini" id="confirmSavePresetBtn">Kaydet</button>
-      </div>
-
-      <div class="insp-footer">
         <button type="button" class="flat-row-btn full" id="changeOutputBtn" title="Çıktı klasörünü değiştir">
-          <i data-icon="folder" class="btn-ico"></i><span class="truncate" id="outputRootLabel">Masaüstü\Nakkas-Outputs</span>
+          <i data-icon="folder" class="btn-ico"></i>
+          <span class="truncate" id="outputRootLabel">Desktop/Nakkas-Outputs</span>
           <span class="chev">&gt;</span>
         </button>
-        <div class="quick-pick-row">
-          <button type="button" class="quick-btn lime" id="pickFolderBtn">Klasör Seç</button>
-          <button type="button" class="quick-btn" id="pickZipBtn">Görsel / ZIP</button>
-          <label class="autostart-chip" title="Windows açılışında sistem tepsisinde otomatik başlat">
+
+        <div class="adv-bottom-row">
+          <button type="button" class="tiny-link-btn" id="showSavePresetBtn">+ Bu Ayarı Kaydet</button>
+          <label class="autostart-chip" title="Sistem açılışında tepside başlat">
             <input type="checkbox" id="autoStartToggle" />
-            <span>Oto</span>
+            <span>Açılışta Başlat</span>
           </label>
+        </div>
+
+        <div class="save-preset-inline hidden" id="savePresetBox">
+          <input type="text" id="presetNameInput" placeholder="Profil adı..." maxlength="36" />
+          <button type="button" class="quick-btn lime mini" id="confirmSavePresetBtn">Kaydet</button>
         </div>
       </div>
     </aside>
@@ -122,14 +104,14 @@
       <div class="center-hub" id="centerHub" role="button" tabindex="0">
         <div class="sector-badge hub-badge" id="hubBadge"></div>
         <div class="hub-title-row">
-          <span class="hub-title" id="hubTitle">Hepsini Toplu Yap</span>
+          <span class="hub-title" id="hubTitle">Tam Paket</span>
         </div>
-        <div class="hub-sub" id="hubSub">CMS WebP + Kamera JPG + Birleşik + ZIP</div>
+        <div class="hub-sub" id="hubSub">WEBP + JPG · 0 AI · 0 GPS</div>
 
         <div class="hub-hints">
           <div class="hint-row" id="applyHintBtn">
             <kbd>Bırak / Tıkla</kbd>
-            <span>Uygula</span>
+            <span>Başlat</span>
           </div>
           <div class="hint-row" id="backHintBtn">
             <kbd>ESC</kbd>

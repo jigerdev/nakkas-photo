@@ -335,7 +335,7 @@
     $("guideNext").addEventListener("click", () => { if (gStep === GUIDE.length - 1) { $("guide").hidden = true; return; } gStep++; renderGuide(); });
     $("checkUpdBtn").addEventListener("click", () => {
       if (Bridge && Bridge.checkUpdatesManual) { toast("Güncellemeler denetleniyor…"); Bridge.checkUpdatesManual(); }
-      else toast("Sürüm güncel (v1.0.1)");
+      else toast("Sürüm güncel (v1.0.2)");
     });
     $("updateGo").addEventListener("click", () => {
       if (Bridge && Bridge.openUpdateDownload && state.updateUrl) Bridge.openUpdateDownload(state.updateUrl);
@@ -351,7 +351,7 @@
       $("updateText").textContent = `Yeni sürüm geldi: Nakkaş v${info.latestVersion}`;
       $("updateBanner").hidden = false;
     } else {
-      toast(`✓ Sürüm güncel (v${info.latestVersion || "1.0.1"})`);
+      toast(`✓ Sürüm güncel (v${info.latestVersion || "1.0.2"})`);
     }
   };
 

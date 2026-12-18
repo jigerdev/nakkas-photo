@@ -62,8 +62,8 @@ function medallionShadow(c) {
 const SECTORS = [
   {
     id: "all",
-    shortLabel: "Tümü",
-    title: "Hafızadaki Profili Başlat",
+    shortLabel: "Tam Paket",
+    title: "Tam Paket",
     sub: "Seçili kullanım amacı + ekstra formatlar",
     color: "#B8F335",
     fg: "#141A05",
@@ -152,6 +152,7 @@ let state = {
   recordingHotkey: false,
 };
 
+const inspectorPanel = document.getElementById("inspectorPanel");
 const wheelSvg = document.getElementById("wheelSvg");
 const leaderLine = document.getElementById("leaderLine");
 const centerHub = document.getElementById("centerHub");
@@ -159,16 +160,15 @@ const hubBadge = document.getElementById("hubBadge");
 const hubTitle = document.getElementById("hubTitle");
 const hubSub = document.getElementById("hubSub");
 const inspTitle = document.getElementById("inspTitle");
-const inspBatchCount = document.getElementById("inspBatchCount");
 const inspIconBadge = document.getElementById("inspIconBadge");
 const hotkeyLabel = document.getElementById("hotkeyLabel");
 const fitLabel = document.getElementById("fitLabel");
 const outputRootLabel = document.getElementById("outputRootLabel");
-const sectorControlGrid = document.getElementById("sectorControlGrid");
 const formatsGrid = document.getElementById("formatsGrid");
 const purposeSelect = document.getElementById("purposeSelect");
-const advisorTip = document.getElementById("advisorTip");
-const presetSelect = document.getElementById("presetSelect");
+const summaryChip = document.getElementById("summaryChip");
+const advToggleBtn = document.getElementById("advToggleBtn");
+const advDrawer = document.getElementById("advDrawer");
 const savePresetBox = document.getElementById("savePresetBox");
 const presetNameInput = document.getElementById("presetNameInput");
 const recordHotkeyBtn = document.getElementById("recordHotkeyBtn");
@@ -606,7 +606,9 @@ function renderWheel() {
       const anchor = polar(CX, CY, R_OUTER + 18, ref.midDeg);
       const screenAnchorX = 344 + anchor.x;
       const screenAnchorY = 76 + anchor.y;
-      const panelAttachY = Math.max(120, Math.min(620, screenAnchorY));
+      const pTop = (inspectorPanel ? inspectorPanel.offsetTop : 224) + 18;
+      const pBot = pTop + Math.max(40, (inspectorPanel ? inspectorPanel.offsetHeight : 230) - 36);
+      const panelAttachY = Math.max(pTop, Math.min(pBot, screenAnchorY));
       animateLeaderTo([306, panelAttachY, screenAnchorX, screenAnchorY]);
       leaderLine.setAttribute("stroke", hexToRgba(sec.color, 0.42));
     } else {
@@ -674,6 +676,52 @@ function buildActiveSummaryLine() {
   return fmts.length > 0 ? `${fmts.join(" + ")} · 0 AI · 0 GPS` : "Hafızadaki profil hazır";
 }
 
+const BUILTIN_PURPOSE_OPTIONS = [
+  ["all_suite", "★ Tam Paket (WebP + Kamera JPG)"],
+  ["web_cms", "🌐 Web & SEO (WebP + AVIF)"],
+  ["social_ads", "📱 Sosyal Medya (4:5 JPG + PNG)"],
+  ["whatsapp_consult", "💬 Sunum & Paylaşım (JPG + PDF)"],
+  ["print_archive", "🖨️ Baskı & Arşiv (PNG + TIFF)"],
+  ["all_formats_9", "🧩 Tüm 9 Formata Dönüştür"],
+  ["custom", "⚙️ Özel Seçim"],
+];
+
+const BUILTIN_PRESET_IDS = new Set([
+  "preset_all_suite",
+  "preset_web_cms",
+  "preset_social_ads",
+  "preset_print_archive",
+]);
+
+function renderPurposeDropdown() {
+  const purpose = USAGE_RECOMMENDATIONS[state.usagePurpose] ? state.usagePurpose : "custom";
+  const userPresets = (state.savedPresets || []).filter((p) => !BUILTIN_PRESET_IDS.has(p.id));
+  const activeUserPreset = userPresets.find((p) => p.id === state.activePresetId && purpose === "custom");
+
+  purposeSelect.innerHTML = "";
+  for (const [val, label] of BUILTIN_PURPOSE_OPTIONS) {
+    if (val === "custom" && activeUserPreset) continue;
+    const opt = document.createElement("option");
+    opt.value = val;
+    opt.textContent = label;
+    if (!activeUserPreset && val === purpose) opt.selected = true;
+    purposeSelect.appendChild(opt);
+  }
+
+  if (userPresets.length > 0) {
+    const grp = document.createElement("optgroup");
+    grp.label = "Kayıtlı Profillerim";
+    for (const pr of userPresets) {
+      const opt = document.createElement("option");
+      opt.value = `preset:${pr.id}`;
+      opt.textContent = `💾 ${pr.name}`;
+      if (activeUserPreset && activeUserPreset.id === pr.id) opt.selected = true;
+      grp.appendChild(opt);
+    }
+    purposeSelect.appendChild(grp);
+  }
+}
+
 function renderCenterAndInspector() {
   const active = SECTORS[state.activeIndex] || SECTORS[0];
   const count = state.selectedStages.length;
@@ -685,15 +733,14 @@ function renderCenterAndInspector() {
   if (hubBadge.dataset.sector !== active.id) {
     hubBadge.dataset.sector = active.id;
     hubBadge.innerHTML = active.icon;
-    // Restart the crossfade only when the active sector actually changes
     centerHub.classList.remove("hub-swap");
     void centerHub.offsetWidth;
     centerHub.classList.add("hub-swap");
   }
   hubTitle.textContent = active.isMasterAll
     ? extrasCount > 0 || count < 5
-      ? "Seçili Profili Başlat"
-      : "Hepsini Toplu Yap"
+      ? "Seçili Modu Başlat"
+      : "Tam Paket"
     : active.title;
   hubSub.textContent =
     state.dragIndex >= 0
@@ -703,20 +750,21 @@ function renderCenterAndInspector() {
         : active.sub;
 
   inspTitle.textContent = active.title;
-  inspBatchCount.textContent = `${count} Halka${extrasCount ? ` + ${extrasCount} Ek` : ""}`;
   inspIconBadge.style.background = medallionCss(active.color);
   inspIconBadge.style.boxShadow = medallionShadow(active.color);
   inspIconBadge.style.color = active.fg;
   inspIconBadge.innerHTML = active.icon;
 
-  const purpose = USAGE_RECOMMENDATIONS[state.usagePurpose] ? state.usagePurpose : "custom";
-  purposeSelect.value = purpose;
-  advisorTip.innerHTML = USAGE_RECOMMENDATIONS[purpose].tip;
+  renderPurposeDropdown();
+  const fitText = state.fitMode === "cover" ? "4:5" : "Orijinal";
+  if (summaryChip) {
+    summaryChip.textContent = `${buildActiveSummaryLine().replace(" · 0 AI · 0 GPS", "")} · ${fitText} · 0 AI/GPS`;
+  }
 
   if (!state.recordingHotkey) {
     hotkeyLabel.textContent = formatAccel(state.hotkey);
   }
-  fitLabel.textContent = state.fitMode === "cover" ? "4:5 Dikey" : "Orijinal";
+  fitLabel.textContent = fitText;
   const sep = IS_WIN ? "\\" : "/";
   const shortOut = (state.outputRoot || `Masaüstü${sep}Nakkas-Outputs`)
     .split(/[\\/]/)
@@ -726,38 +774,7 @@ function renderCenterAndInspector() {
   outputRootLabel.title = state.outputRoot || "";
   autoStartToggle.checked = Boolean(state.autoStart);
 
-  // 3x2 Sector Control Tiles
-  const tiles = [
-    {
-      label: "Tam Paket",
-      icon: ICONS.all,
-      active: count === ALL_STAGE_IDS.length,
-      onClick: async () => {
-        state.selectedStages = [...ALL_STAGE_IDS];
-        state.activeIndex = 0;
-        await window.hhStudio.saveSettings({ selectedStages: state.selectedStages });
-        renderAll();
-      },
-    },
-    ...SECTORS.filter((s) => s.stageId).map((s) => ({
-      label: s.shortLabel,
-      icon: s.icon,
-      active: state.selectedStages.includes(s.stageId),
-      onClick: () => toggleStageInBatch(s.stageId),
-    })),
-  ];
-
-  sectorControlGrid.innerHTML = "";
-  for (const t of tiles) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = `ctrl-tile${t.active ? " active" : ""}`;
-    btn.innerHTML = `${t.icon}<span>${t.label}</span>`;
-    btn.addEventListener("click", t.onClick);
-    sectorControlGrid.appendChild(btn);
-  }
-
-  // All 9 Image Formats Grid
+  // All 9 Image Formats Grid (inside collapsible drawer)
   formatsGrid.innerHTML = "";
   for (const fmt of ALL_9_FORMATS) {
     const isCoreWebp = fmt === "webp" && state.selectedStages.includes("cms_webp");
@@ -789,33 +806,46 @@ function renderCenterAndInspector() {
     renderAll();
   });
   formatsGrid.appendChild(allChip);
-
-  // Saved Memory Presets Dropdown
-  presetSelect.innerHTML = "";
-  for (const pr of state.savedPresets || []) {
-    const opt = document.createElement("option");
-    opt.value = pr.id;
-    opt.textContent = pr.name;
-    if (pr.id === state.activePresetId) opt.selected = true;
-    presetSelect.appendChild(opt);
-  }
 }
 
 function renderAll() {
-  renderWheel();
   renderCenterAndInspector();
+  renderWheel();
 }
 
-// Smart Usage Purpose Selector ("Nerede Kullanacaksın?")
+// Unified Purpose & Saved Profiles Selector
 purposeSelect.addEventListener("change", async () => {
-  const key = purposeSelect.value;
-  const rec = USAGE_RECOMMENDATIONS[key];
+  const val = purposeSelect.value;
+  if (val.startsWith("preset:")) {
+    const presetId = val.slice("preset:".length);
+    const chosen = (state.savedPresets || []).find((p) => p.id === presetId);
+    if (chosen) {
+      state.activePresetId = chosen.id;
+      state.usagePurpose = "custom";
+      state.selectedStages = chosen.selectedStages || [...ALL_STAGE_IDS];
+      state.extraFormats = chosen.extraFormats || [];
+      state.fitMode = chosen.fitMode || "keep";
+      await window.hhStudio.saveSettings({
+        activePresetId: state.activePresetId,
+        usagePurpose: "custom",
+        selectedStages: state.selectedStages,
+        extraFormats: state.extraFormats,
+        fitMode: state.fitMode,
+      });
+    }
+    renderAll();
+    return;
+  }
+
+  const rec = USAGE_RECOMMENDATIONS[val];
   if (rec && rec.stages) {
-    state.usagePurpose = key;
+    state.usagePurpose = val;
+    state.activePresetId = "";
     state.selectedStages = [...rec.stages];
     state.extraFormats = [...rec.extraFormats];
     state.fitMode = rec.fitMode;
     await window.hhStudio.saveSettings({
+      activePresetId: "",
       usagePurpose: state.usagePurpose,
       selectedStages: state.selectedStages,
       extraFormats: state.extraFormats,
@@ -828,29 +858,20 @@ purposeSelect.addEventListener("change", async () => {
   renderAll();
 });
 
+if (advToggleBtn && advDrawer) {
+  advToggleBtn.addEventListener("click", () => {
+    const willOpen = advDrawer.classList.contains("hidden");
+    advDrawer.classList.toggle("hidden", !willOpen);
+    inspectorPanel.classList.toggle("drawer-open", willOpen);
+    advToggleBtn.setAttribute("aria-expanded", String(willOpen));
+    setTimeout(() => renderWheel(), 30);
+  });
+}
+
 document.getElementById("toggleAllFormatsBtn").addEventListener("click", async () => {
   const allOn = (state.extraFormats || []).length === ALL_EXTRA_FORMATS.length;
   state.extraFormats = allOn ? [] : [...ALL_EXTRA_FORMATS];
   await window.hhStudio.saveSettings({ extraFormats: state.extraFormats });
-  renderAll();
-});
-
-// Memory Preset Selection & Saving
-presetSelect.addEventListener("change", async () => {
-  const chosen = (state.savedPresets || []).find((p) => p.id === presetSelect.value);
-  if (!chosen) return;
-  state.activePresetId = chosen.id;
-  state.usagePurpose = chosen.usagePurpose || "custom";
-  state.selectedStages = chosen.selectedStages || [...ALL_STAGE_IDS];
-  state.extraFormats = chosen.extraFormats || [];
-  state.fitMode = chosen.fitMode || "keep";
-  await window.hhStudio.saveSettings({
-    activePresetId: state.activePresetId,
-    usagePurpose: state.usagePurpose,
-    selectedStages: state.selectedStages,
-    extraFormats: state.extraFormats,
-    fitMode: state.fitMode,
-  });
   renderAll();
 });
 
@@ -1022,6 +1043,11 @@ window.hhStudio.onSettingsUpdated((next) => {
 window.hhStudio.onHudShown(() => {
   state.activeIndex = 0;
   state.dragIndex = -1;
+  if (advDrawer && inspectorPanel && advToggleBtn) {
+    advDrawer.classList.add("hidden");
+    inspectorPanel.classList.remove("drawer-open");
+    advToggleBtn.setAttribute("aria-expanded", "false");
+  }
   renderAll();
 });
 
@@ -1078,7 +1104,7 @@ function renderUpdateBanner(upd) {
   } else if (upd.status === "up-to-date") {
     updateBannerEl.classList.add("is-info");
     updateBannerEl.classList.remove("hidden");
-    updateTextEl.textContent = `✓ Sürüm güncel (v${upd.currentVersion || "1.0.1"})`;
+    updateTextEl.textContent = `✓ Sürüm güncel (v${upd.currentVersion || "1.0.2"})`;
     installUpdateBtnEl.classList.add("hidden");
     updateProgressWrapEl.classList.add("hidden");
     autoHideUpToDateTimer = setTimeout(() => updateBannerEl.classList.add("hidden"), 3500);
