@@ -16,6 +16,7 @@ const {
 const fs = require("node:fs");
 const path = require("node:path");
 const { runPhotoJob } = require("./engine");
+const { getSrState, installSrEngine } = require("./sr-manager");
 const {
   checkForUpdates,
   downloadUpdatePackage,
@@ -83,6 +84,7 @@ function loadSettings() {
     selectedStages: [...ALL_STAGES],
     extraFormats: [],
     fitMode: "keep",
+    upscale: "off",
     autoStart: false,
     outputRoot: defaultOutputRoot(),
     lastOutputDir: "",
@@ -674,6 +676,8 @@ function startBatchJob({ inputs, stages, extraFormats }) {
     extraFormats: chosenExtras,
     outputRoot: settings.outputRoot,
     fitMode: settings.fitMode,
+    upscale: settings.upscale,
+    srDir: srDir(),
     onEvent: (ev) => {
       // a cancelled job still flushing stdout must not overwrite the next job's pill
       if (job.cancelled || activeJob !== job) return;
@@ -988,6 +992,33 @@ async function triggerInstallUpdate() {
   return updateState;
 }
 
+const srDir = () => path.join(app.getPath("userData"), "sr");
+let srProgress = null; // live download state, survives HUD reopen
+
+function broadcastSr(patch) {
+  srProgress = patch;
+  broadcast("hh:sr-progress", { ...getSrState(srDir()), ...patch });
+}
+
+async function triggerInstallSr() {
+  if (srProgress && srProgress.status === "downloading") return { ...getSrState(srDir()), ...srProgress };
+  broadcastSr({ status: "downloading", percent: 0 });
+  try {
+    const st = await installSrEngine({ srDir: srDir(), onProgress: (percent) => broadcastSr({ status: "downloading", percent }) });
+    srProgress = null;
+    broadcast("hh:sr-progress", st);
+    return st;
+  } catch (err) {
+    // offline or blocked: the CPU fallback keeps working, just report it
+    const st = { ...getSrState(srDir()), error: err && err.message ? err.message : "AI motoru indirilemedi." };
+    srProgress = null;
+    broadcast("hh:sr-progress", st);
+    return st;
+  }
+}
+
+ipcMain.handle("hh:get-sr-state", () => ({ ...getSrState(srDir()), ...(srProgress || {}) }));
+ipcMain.handle("hh:install-sr", () => triggerInstallSr());
 ipcMain.handle("hh:get-update-state", () => updateState);
 ipcMain.handle("hh:check-updates", (_e, manual) => performUpdateCheck(Boolean(manual)));
 ipcMain.handle("hh:install-update", () => triggerInstallUpdate());

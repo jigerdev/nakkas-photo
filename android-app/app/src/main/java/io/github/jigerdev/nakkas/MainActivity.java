@@ -63,7 +63,7 @@ public class MainActivity extends Activity {
     static final String START_URL = "file:///android_asset/www/index.html";
     private static final String ASSET_ROOT = "file:///android_asset/www/";
     private static final String OUTPUT_DIR = "Nakkas-Outputs";
-    private static final String APP_VERSION = "1.0.2";
+    private static final String APP_VERSION = "1.1.0";
     private static final String RELEASE_API_URL = "https://api.github.com/repos/jigerdev/nakkas-photo/releases/latest";
     private static final String ALLOWED_RELEASE_PREFIX = "https://github.com/jigerdev/nakkas-photo/releases/";
     private static final int REQ_PICK = 41;

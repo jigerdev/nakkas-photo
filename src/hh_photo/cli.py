@@ -30,6 +30,7 @@ from .metadata import (
     generate_case_schedule,
     scrub_and_write_metadata,
 )
+from .upscaler import SR_EDGE_CAPS, SR_FACTORS
 from .pairing import (
     build_case_groups,
     discover_images,
@@ -138,6 +139,8 @@ def _write_reports(out_dir: Path, summary: dict[str, Any], records: list[dict[st
         f"- **Toplam Görsel:** {summary['total_images']} ({summary['paired_cases']} eşleşmiş Before/After vaka, {summary['unpaired_items']} tekil)",
         f"- **Format & Boyut Modu:** `{summary['format'].upper()}` / `{summary['size_mode']}`",
         f"- **Temizlenen Kaynak AI İzi Sayısı:** {summary['source_ai_hits_removed']}",
+        f"- **Kalite Artırma:** `{summary['upscale']}`"
+        + "".join(f" · `{k}`: {v}" for k, v in sorted(summary["sr_engines"].items())),
         f"- **Çıktı AI İzi / GPS Durumu:** `0 AI izi` · `0 GPS etiketi` · `%100 CMS uyumlu`",
         "",
         "| Vaka | Rol | Kaynak | Çıktı (SEO) | Silinen AI İzleri | Cihaz | Çekim Tarihi | Ay Farkı | Boyut | KB | Durum |",
@@ -197,13 +200,20 @@ def cmd_process(args: argparse.Namespace) -> int:
     fmt = normalize_output_format(args.format)
     rng = random.Random(args.seed)
 
+    # Upscaled keep-aspect outputs get a proportionally larger edge/byte budget so SR detail is not
+    # thrown back to 1600 px; the CMS WebP stage (--keep-cms-edge) stays at the CMS limits.
+    sr_widen = args.upscale != "off" and args.fit == "keep" and not args.keep_cms_edge
+    max_edge = min(args.max_edge * SR_FACTORS[args.upscale], SR_EDGE_CAPS[args.upscale]) if sr_widen else args.max_edge
     opts = TransformOptions(
         target_size=target_size,
-        max_edge=args.max_edge,
+        max_edge=max_edge,
         output_format=fmt,
-        max_bytes=args.max_kb * 1024,
+        max_bytes=max(args.max_kb * 1024, 9 * 1024 * 1024) if sr_widen else args.max_kb * 1024,
         noise_sigma=0.0 if args.no_noise else 1.05,
         micro_crop_max_ratio=0.0 if args.no_micro_crop else 0.007,
+        upscale=args.upscale,
+        sr_dir=Path(args.sr_dir).expanduser() if args.sr_dir else None,
+        edge_ceiling=max(max_edge, CMS_MAX_LONG_EDGE_PX) if sr_widen else CMS_MAX_LONG_EDGE_PX,
     )
 
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -317,7 +327,7 @@ def cmd_process(args: argparse.Namespace) -> int:
                                 post_audit["clean_of_ai"]
                                 and post_audit["gps_free"]
                                 and post_audit["brand_verified"]
-                                and post_audit["cms_edge_ok"]
+                                and (post_audit["cms_edge_ok"] or sr_widen)
                                 and post_audit["cms_admin_size_ok"]
                             )
                             if not verified:
@@ -338,6 +348,8 @@ def cmd_process(args: argparse.Namespace) -> int:
                                     "height": post_audit["height"],
                                     "size_kb": post_audit["size_kb"],
                                     "quality_used": tx_r.quality_used,
+                                    "sr_engine": tx_r.sr_engine,
+                                    "sr_status": tx_r.sr_status,
                                     "source_ai_traces": src_audit["ai_traces"] if role != "after" else [],
                                     "output_ai_traces": post_audit["ai_traces"],
                                     "gps_free": post_audit["gps_free"],
@@ -430,7 +442,7 @@ def cmd_process(args: argparse.Namespace) -> int:
                             post_audit["clean_of_ai"]
                             and post_audit["gps_free"]
                             and post_audit["brand_verified"]
-                            and post_audit["cms_edge_ok"]
+                            and (post_audit["cms_edge_ok"] or sr_widen)
                             and post_audit["cms_admin_size_ok"]
                         )
                         if not verified:
@@ -452,6 +464,8 @@ def cmd_process(args: argparse.Namespace) -> int:
                                 "height": post_audit["height"],
                                 "size_kb": post_audit["size_kb"],
                                 "quality_used": tx.quality_used,
+                                "sr_engine": tx.sr_engine,
+                                "sr_status": tx.sr_status,
                                 "source_ai_traces": src_audit["ai_traces"],
                                 "output_ai_traces": post_audit["ai_traces"],
                                 "gps_free": post_audit["gps_free"],
@@ -491,13 +505,19 @@ def cmd_process(args: argparse.Namespace) -> int:
         print(f"HATA: Hiçbir görsel işlenemedi ({reason}).", file=sys.stderr)
         return 1
 
+    sr_engines: dict[str, int] = {}
+    for rec in records:
+        if rec["sr_engine"] != "none":
+            sr_engines[rec["sr_engine"]] = sr_engines.get(rec["sr_engine"], 0) + 1
     summary = {
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "brand": BRAND_NAME,
         "site_url": SITE_URL,
         "output_dir": str(out_dir.resolve()),
         "format": fmt,
-        "size_mode": args.size if args.fit == "cover" else f"keep-aspect (max {args.max_edge}px)",
+        "size_mode": args.size if args.fit == "cover" else f"keep-aspect (max {max_edge}px)",
+        "upscale": args.upscale,
+        "sr_engines": sr_engines,
         "total_images": len(records),
         "paired_cases": paired_cases,
         "unpaired_items": unpaired_items,
@@ -533,6 +553,8 @@ def cmd_process(args: argparse.Namespace) -> int:
                 "ai_removed": source_ai_hits_removed,
                 "all_verified": len(failures) == 0,
                 "skipped": len(skipped_files),
+                "upscale": args.upscale,
+                "sr_engines": sr_engines,
             },
         )
 
@@ -592,7 +614,7 @@ def _run_all_pipeline(args: argparse.Namespace) -> int:
     stages: list[tuple[str, str, list[str]]] = []
 
     if "cms_webp" in selected:
-        s_args = [*args.inputs, "-o", str(out_root / "01-cms-webp"), "--fit", "keep", "--format", "webp", "--no-camera"]
+        s_args = [*args.inputs, "-o", str(out_root / "01-cms-webp"), "--fit", "keep", "--format", "webp", "--no-camera", "--keep-cms-edge"]
         if want_split:
             s_args.append("--split-side-by-side")
         else:
@@ -716,6 +738,9 @@ def _run_all_pipeline(args: argparse.Namespace) -> int:
     for idx, (folder_name, desc, stage_argv) in enumerate(stages):
         if args.seed is not None:
             stage_argv = [*stage_argv, "--seed", str(args.seed)]
+        stage_argv = [*stage_argv, "--upscale", args.upscale]
+        if args.sr_dir:
+            stage_argv = [*stage_argv, "--sr-dir", args.sr_dir]
         if json_prog:
             stage_argv = [*stage_argv, "--json-progress"]
         print(f"\n>>> [{folder_name}] {desc}")
@@ -783,6 +808,11 @@ def _run_all_pipeline(args: argparse.Namespace) -> int:
             "ai_removed": max((r["source_ai_hits_removed"] for _, _, r in stage_summaries), default=0),
             "all_verified": True,
             "skipped": max((len(r.get("skipped_files", [])) for _, _, r in stage_summaries), default=0),
+            "upscale": args.upscale,
+            "sr_engines": {
+                k: sum(r.get("sr_engines", {}).get(k, 0) for _, _, r in stage_summaries)
+                for k in sorted({k for _, _, r in stage_summaries for k in r.get("sr_engines", {})})
+            },
             "stages": [{"id": f, "total_images": r["total_images"]} for f, _, r in stage_summaries],
         },
     )
@@ -956,6 +986,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_proc.add_argument("--no-micro-crop", action="store_true", help="Mikro kenar kaydırmayı devre dışı bırak.")
     p_proc.add_argument("--zip", action="store_true", help="Çıktı klasörünü ayrıca paylaşılabilir .zip paketi yap.")
     p_proc.add_argument("--seed", type=int, default=None, help="Tekrarlanabilir rastgelelik tohumu (opsiyonel).")
+    p_proc.add_argument(
+        "--upscale",
+        choices=tuple(SR_FACTORS),
+        default="off",
+        help="Kalite artırma (süper çözünürlük): off, 2x veya 4x. GPU motoru yoksa klasik LANCZOS büyütme kullanılır.",
+    )
+    p_proc.add_argument(
+        "--sr-dir",
+        default=None,
+        help="realesrgan-ncnn-vulkan klasörü (varsayılan: NAKKAS_SR_DIR veya ~/.nakkas/sr).",
+    )
+    p_proc.add_argument("--keep-cms-edge", action="store_true", help=argparse.SUPPRESS)
     p_proc.set_defaults(func=cmd_process)
 
     p_ver = sub.add_parser("verify", help="Görsel, klasör veya ZIP içinde AI izi, GPS ve EXIF denetimi yap.")

@@ -29,6 +29,13 @@ contextBridge.exposeInMainWorld("hhStudio", {
   getUpdateState: () => ipcRenderer.invoke("hh:get-update-state"),
   checkForUpdates: (manual) => ipcRenderer.invoke("hh:check-updates", Boolean(manual)),
   installUpdate: () => ipcRenderer.invoke("hh:install-update"),
+  getSrState: () => ipcRenderer.invoke("hh:get-sr-state"),
+  installSrEngine: () => ipcRenderer.invoke("hh:install-sr"),
+  onSrProgress: (cb) => {
+    const fn = (_e, data) => cb(data);
+    ipcRenderer.on("hh:sr-progress", fn);
+    return () => ipcRenderer.removeListener("hh:sr-progress", fn);
+  },
   onUpdateState: (cb) => {
     const fn = (_e, data) => cb(data);
     ipcRenderer.on("hh:update-state", fn);

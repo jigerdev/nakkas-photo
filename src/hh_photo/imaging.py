@@ -12,8 +12,11 @@ import numpy as np
 from PIL import Image, ImageCms, ImageFile, ImageOps
 
 from .metadata import CMS_MAX_LONG_EDGE_PX
+from .upscaler import upscale_array
 
 ImageFile.LOAD_TRUNCATED_IMAGES = True
+# Explicit decompression-bomb guard: warn above 120 MP, refuse above 240 MP.
+Image.MAX_IMAGE_PIXELS = 120_000_000
 try:
     import pillow_heif
 
@@ -33,6 +36,9 @@ class TransformOptions:
     max_bytes: int = 780 * 1024  # Safely under Standart CMS 800 KB MCP limit
     noise_sigma: float = 1.05  # Natural ISO 100-160 CMOS luminance shot-noise
     micro_crop_max_ratio: float = 0.007  # 0.3% - 0.7% asymmetric edge shift to break DCT/pHash/watermark grids
+    upscale: str = "off"  # off | 2x | 4x super-resolution before crop/resize/texture
+    sr_dir: Path | None = None  # realesrgan-ncnn-vulkan install dir (None: NAKKAS_SR_DIR or ~/.nakkas/sr)
+    edge_ceiling: int = CMS_MAX_LONG_EDGE_PX  # raised only for upscaled non-CMS outputs
 
 
 @dataclass(frozen=True)
@@ -43,6 +49,8 @@ class TransformResult:
     output_size: tuple[int, int]
     quality_used: int
     bytes_written: int
+    sr_engine: str = "none"
+    sr_status: str = "off"
 
 
 def sha256_file(path: Path) -> str:
@@ -133,7 +141,7 @@ def _resize_image(
         )
 
     # Preserve aspect ratio while clamping longest edge <= CMS limit
-    cap = min(opts.max_edge, CMS_MAX_LONG_EDGE_PX)
+    cap = min(opts.max_edge, opts.edge_ceiling)
     w, h = img.size
     longest = max(w, h)
     if longest > cap:
@@ -317,7 +325,8 @@ def _process_rgb_array_to_file(
     rng: random.Random,
     forced_size: tuple[int, int] | None = None,
 ) -> TransformResult:
-    cropped = _apply_micro_crop(raw_rgb, rng, opts.micro_crop_max_ratio)
+    sr = upscale_array(raw_rgb, opts.upscale, opts.sr_dir)
+    cropped = _apply_micro_crop(sr.arr, rng, opts.micro_crop_max_ratio)
     clean_pil = Image.fromarray(cropped, mode="RGB")
     resized_pil = _resize_image(clean_pil, opts, forced_size=forced_size)
 
@@ -345,6 +354,8 @@ def _process_rgb_array_to_file(
         output_size=final_pil.size,
         quality_used=q_used,
         bytes_written=len(encoded_bytes),
+        sr_engine=sr.engine,
+        sr_status=sr.status,
     )
 
 

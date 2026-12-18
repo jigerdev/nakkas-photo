@@ -40,7 +40,9 @@ redistribution, or reuse the code in other projects.
 4. THIRD-PARTY OPEN-SOURCE RUNTIME COMPONENTS
 Official prebuilt packages bundle unmodified third-party open-source runtime
 components (such as Electron, Python, Pillow, Pillow-HEIF, NumPy, Solar Icons,
-and standalone ExifTool). The restrictions in Sections 2 and 3 apply exclusively
+and standalone ExifTool), and the optional on-demand AI upscaling engine
+(NCNN, Real-ESRGAN and realesrgan-ncnn-vulkan), which is downloaded unmodified
+from its official upstream release only when you choose to install it. The restrictions in Sections 2 and 3 apply exclusively
 to Nakkaş's original code, branding, and compilation, and do not restrict your
 separate rights under the upstream licenses of those unmodified third-party
 components as listed in THIRD_PARTY_NOTICES.md.

@@ -4,9 +4,9 @@
 
 **Remove C2PA / AI-generation metadata · Strip EXIF & GPS · Split side-by-side Before/After photos · Convert HEIC to WebP, JPG, PNG, AVIF, PDF — 100% offline on Windows, macOS, Linux & Android**
 
-[![Download v1.0.2](https://img.shields.io/github/v/release/jigerdev/nakkas-photo?color=blue&label=Download)](https://github.com/jigerdev/nakkas-photo/releases/latest)
+[![Download v1.1.0](https://img.shields.io/github/v/release/jigerdev/nakkas-photo?color=blue&label=Download)](https://github.com/jigerdev/nakkas-photo/releases/latest)
 [![CI & Multi-OS Release](https://github.com/jigerdev/nakkas-photo/actions/workflows/ci-and-release.yml/badge.svg)](https://github.com/jigerdev/nakkas-photo/actions/workflows/ci-and-release.yml)
-[![Platforms](https://img.shields.io/badge/Platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-0078D4)](#download-nakkaş-v100)
+[![Platforms](https://img.shields.io/badge/Platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-0078D4)](#download-nakkaş-v110)
 [![License: Free for Personal Use](https://img.shields.io/badge/License-Free%20for%20Personal%20Use%20%C2%B7%20Non--Commercial-red.svg)](LICENSE)
 
 **Free for Personal Use · Source-Available · 100% Offline**
@@ -19,7 +19,7 @@
 
 ## Table of Contents
 
-- [Download Nakkaş v1.0.2](#download-nakkaş-v100)
+- [Download Nakkaş v1.1.0](#download-nakkaş-v110)
 - [Which File Should I Download?](#which-file-should-i-download)
 - [What Nakkaş Does](#what-nakkaş-does)
 - [Nakkaş vs. Online Converters & Raw CLI Tools](#nakkaş-vs-online-converters--raw-cli-tools)
@@ -35,35 +35,35 @@
 
 ---
 
-## Download Nakkaş v1.0.2
+## Download Nakkaş v1.1.0
 
-Self-contained packages — **no Python, ExifTool, or other runtime to install** for the desktop and Android apps. All files are on the [**v1.0.2 release page**](https://github.com/jigerdev/nakkas-photo/releases/tag/v1.0.2).
+Self-contained packages — **no Python, ExifTool, or other runtime to install** for the desktop and Android apps. All files are on the [**v1.1.0 release page**](https://github.com/jigerdev/nakkas-photo/releases/tag/v1.1.0).
 
 | Platform | Architecture / Target | Direct Download | Type |
 | :--- | :--- | :--- | :--- |
-| **Windows 11 / 10** | 64-bit (`x86_64`) | [**`nakkas-1.0.2-x86_64.exe`**](https://github.com/jigerdev/nakkas-photo/releases/download/v1.0.2/nakkas-1.0.2-x86_64.exe) | Installer *(Recommended)* |
-| **Windows 11 / 10** | 64-bit (`x86_64`) — no install | [**`nakkas-1.0.2-x86_64-portable.exe`**](https://github.com/jigerdev/nakkas-photo/releases/download/v1.0.2/nakkas-1.0.2-x86_64-portable.exe) | Portable `.exe` |
-| **Windows 11 on ARM** | ARM64 (`aarch64`) — Snapdragon / Surface | [**`nakkas-1.0.2-aarch64.exe`**](https://github.com/jigerdev/nakkas-photo/releases/download/v1.0.2/nakkas-1.0.2-aarch64.exe) | Installer |
-| **Windows 11 on ARM** | ARM64 (`aarch64`) — no install | [**`nakkas-1.0.2-aarch64-portable.exe`**](https://github.com/jigerdev/nakkas-photo/releases/download/v1.0.2/nakkas-1.0.2-aarch64-portable.exe) | Portable `.exe` |
-| **Windows (Legacy)** | 32-bit (`x86`) | [**`nakkas-1.0.2-x86.exe`**](https://github.com/jigerdev/nakkas-photo/releases/download/v1.0.2/nakkas-1.0.2-x86.exe) | Installer |
-| **Windows (Legacy)** | 32-bit (`x86`) — no install | [**`nakkas-1.0.2-x86-portable.exe`**](https://github.com/jigerdev/nakkas-photo/releases/download/v1.0.2/nakkas-1.0.2-x86-portable.exe) | Portable `.exe` |
-| **macOS** | Universal (Apple Silicon M1–M4 + Intel) | [**`nakkas-1.0.2-universal.dmg`**](https://github.com/jigerdev/nakkas-photo/releases/download/v1.0.2/nakkas-1.0.2-universal.dmg) | Universal DMG *(Recommended)* |
-| **macOS** | Apple Silicon (`aarch64`, M1–M4) | [**`nakkas-1.0.2-aarch64.dmg`**](https://github.com/jigerdev/nakkas-photo/releases/download/v1.0.2/nakkas-1.0.2-aarch64.dmg) | DMG |
-| **macOS** | Intel (`x86_64`) | [**`nakkas-1.0.2-x86_64.dmg`**](https://github.com/jigerdev/nakkas-photo/releases/download/v1.0.2/nakkas-1.0.2-x86_64.dmg) | DMG |
-| **Android 7.0 – 16** | Universal (`arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`) | [**`nakkas-1.0.2-universal.apk`**](https://github.com/jigerdev/nakkas-photo/releases/download/v1.0.2/nakkas-1.0.2-universal.apk) | Signed APK |
-| **Linux** | Ubuntu / Debian / Mint (`x86_64`) | [**`nakkas-1.0.2-x86_64.deb`**](https://github.com/jigerdev/nakkas-photo/releases/download/v1.0.2/nakkas-1.0.2-x86_64.deb) | `.deb` package |
-| **Linux** | Any 64-bit distro (`x86_64`) | [**`nakkas-1.0.2-x86_64.AppImage`**](https://github.com/jigerdev/nakkas-photo/releases/download/v1.0.2/nakkas-1.0.2-x86_64.AppImage) | Portable AppImage |
-| **CLI** | Python source + batch scripts | [**`nakkas-1.0.2-cli.zip`**](https://github.com/jigerdev/nakkas-photo/releases/download/v1.0.2/nakkas-1.0.2-cli.zip) | CLI archive (needs `uv` + ExifTool) |
-| **Checksums** | All release files | [**`SHA256SUMS.txt`**](https://github.com/jigerdev/nakkas-photo/releases/download/v1.0.2/SHA256SUMS.txt) | SHA-256 list |
+| **Windows 11 / 10** | 64-bit (`x86_64`) | [**`nakkas-1.1.0-x86_64.exe`**](https://github.com/jigerdev/nakkas-photo/releases/download/v1.1.0/nakkas-1.1.0-x86_64.exe) | Installer *(Recommended)* |
+| **Windows 11 / 10** | 64-bit (`x86_64`) — no install | [**`nakkas-1.1.0-x86_64-portable.exe`**](https://github.com/jigerdev/nakkas-photo/releases/download/v1.1.0/nakkas-1.1.0-x86_64-portable.exe) | Portable `.exe` |
+| **Windows 11 on ARM** | ARM64 (`aarch64`) — Snapdragon / Surface | [**`nakkas-1.1.0-aarch64.exe`**](https://github.com/jigerdev/nakkas-photo/releases/download/v1.1.0/nakkas-1.1.0-aarch64.exe) | Installer |
+| **Windows 11 on ARM** | ARM64 (`aarch64`) — no install | [**`nakkas-1.1.0-aarch64-portable.exe`**](https://github.com/jigerdev/nakkas-photo/releases/download/v1.1.0/nakkas-1.1.0-aarch64-portable.exe) | Portable `.exe` |
+| **Windows (Legacy)** | 32-bit (`x86`) | [**`nakkas-1.1.0-x86.exe`**](https://github.com/jigerdev/nakkas-photo/releases/download/v1.1.0/nakkas-1.1.0-x86.exe) | Installer |
+| **Windows (Legacy)** | 32-bit (`x86`) — no install | [**`nakkas-1.1.0-x86-portable.exe`**](https://github.com/jigerdev/nakkas-photo/releases/download/v1.1.0/nakkas-1.1.0-x86-portable.exe) | Portable `.exe` |
+| **macOS** | Universal (Apple Silicon M1–M4 + Intel) | [**`nakkas-1.1.0-universal.dmg`**](https://github.com/jigerdev/nakkas-photo/releases/download/v1.1.0/nakkas-1.1.0-universal.dmg) | Universal DMG *(Recommended)* |
+| **macOS** | Apple Silicon (`aarch64`, M1–M4) | [**`nakkas-1.1.0-aarch64.dmg`**](https://github.com/jigerdev/nakkas-photo/releases/download/v1.1.0/nakkas-1.1.0-aarch64.dmg) | DMG |
+| **macOS** | Intel (`x86_64`) | [**`nakkas-1.1.0-x86_64.dmg`**](https://github.com/jigerdev/nakkas-photo/releases/download/v1.1.0/nakkas-1.1.0-x86_64.dmg) | DMG |
+| **Android 7.0 – 16** | Universal (`arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`) | [**`nakkas-1.1.0-universal.apk`**](https://github.com/jigerdev/nakkas-photo/releases/download/v1.1.0/nakkas-1.1.0-universal.apk) | Signed APK |
+| **Linux** | Ubuntu / Debian / Mint (`x86_64`) | [**`nakkas-1.1.0-x86_64.deb`**](https://github.com/jigerdev/nakkas-photo/releases/download/v1.1.0/nakkas-1.1.0-x86_64.deb) | `.deb` package |
+| **Linux** | Any 64-bit distro (`x86_64`) | [**`nakkas-1.1.0-x86_64.AppImage`**](https://github.com/jigerdev/nakkas-photo/releases/download/v1.1.0/nakkas-1.1.0-x86_64.AppImage) | Portable AppImage |
+| **CLI** | Python source + batch scripts | [**`nakkas-1.1.0-cli.zip`**](https://github.com/jigerdev/nakkas-photo/releases/download/v1.1.0/nakkas-1.1.0-cli.zip) | CLI archive (needs `uv` + ExifTool) |
+| **Checksums** | All release files | [**`SHA256SUMS.txt`**](https://github.com/jigerdev/nakkas-photo/releases/download/v1.1.0/SHA256SUMS.txt) | SHA-256 list |
 
 ### Which File Should I Download?
 
 > [!TIP]
-> - **Windows PC or laptop:** `nakkas-1.0.2-x86_64.exe`. Can't install software (work/school PC)? Use `nakkas-1.0.2-x86_64-portable.exe`. Snapdragon / Surface Pro X → the `aarch64` files. Very old 32-bit Windows → the `x86` files.
-> - **Mac:** `nakkas-1.0.2-universal.dmg` works on every Mac (M1–M4 and Intel). The `aarch64` / `x86_64` DMGs are smaller single-architecture builds.
-> - **Android phone or tablet:** `nakkas-1.0.2-universal.apk` — open it and allow *Install unknown apps* for your browser or file manager.
-> - **Linux:** Ubuntu / Debian / Mint → `.deb` (`sudo apt install ./nakkas-1.0.2-x86_64.deb`). Other distros → `.AppImage` (`chmod +x nakkas-1.0.2-x86_64.AppImage`).
-> - **Developers / scripting:** `nakkas-1.0.2-cli.zip` (see [CLI reference](#command-line-cli-reference)).
+> - **Windows PC or laptop:** `nakkas-1.1.0-x86_64.exe`. Can't install software (work/school PC)? Use `nakkas-1.1.0-x86_64-portable.exe`. Snapdragon / Surface Pro X → the `aarch64` files. Very old 32-bit Windows → the `x86` files.
+> - **Mac:** `nakkas-1.1.0-universal.dmg` works on every Mac (M1–M4 and Intel). The `aarch64` / `x86_64` DMGs are smaller single-architecture builds.
+> - **Android phone or tablet:** `nakkas-1.1.0-universal.apk` — open it and allow *Install unknown apps* for your browser or file manager.
+> - **Linux:** Ubuntu / Debian / Mint → `.deb` (`sudo apt install ./nakkas-1.1.0-x86_64.deb`). Other distros → `.AppImage` (`chmod +x nakkas-1.1.0-x86_64.AppImage`).
+> - **Developers / scripting:** `nakkas-1.1.0-cli.zip` (see [CLI reference](#command-line-cli-reference)).
 >
 > Verify any download with `sha256sum -c SHA256SUMS.txt --ignore-missing` (Linux/macOS) or `Get-FileHash .\<file> -Algorithm SHA256` (Windows PowerShell).
 

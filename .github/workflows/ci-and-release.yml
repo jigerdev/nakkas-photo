@@ -72,6 +72,9 @@ jobs:
       - name: Run Auto-Updater Security & SHA-256 Verification Tests
         run: node win-app/test-updater.mjs
 
+      - name: Run AI Upscaler Engine Manager Tests (Capability, SHA-256 Pin, HTTPS Allowlist)
+        run: node win-app/test-sr-manager.mjs
+
       - name: Run Embedded Runtime + Electron Engine Torture Test (Turkish Paths, HEIC, Corrupt Files, 9 Formats)
         shell: bash
         run: |

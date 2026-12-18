@@ -73,7 +73,7 @@ function resolveRuntime(app) {
 /**
  * Spawn hh_photo.cli with real-time HH_EVENT JSON streaming and all-format support.
  */
-function runPhotoJob({ app, inputs, stages, extraFormats, outputRoot, fitMode, onEvent }) {
+function runPhotoJob({ app, inputs, stages, extraFormats, outputRoot, fitMode, upscale, srDir, onEvent }) {
   const rt = resolveRuntime(app);
   const ts = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
   const firstBase =
@@ -122,6 +122,10 @@ function runPhotoJob({ app, inputs, stages, extraFormats, outputRoot, fitMode, o
       if (stages.includes("audit_zip") || allFive) {
         cliArgs.push("--zip");
       }
+    }
+    if (upscale === "2x" || upscale === "4x") {
+      cliArgs.push("--upscale", upscale);
+      if (srDir) cliArgs.push("--sr-dir", srDir);
     }
   }
 

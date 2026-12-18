@@ -58,12 +58,12 @@ exports.default = async function afterPack(context) {
       {
         CompanyName: "Nakkaş Studio",
         FileDescription: "Nakkaş — Before/After AI İzi Temizleyici & 9 Format Görsel Stüdyosu",
-        FileVersion: "1.0.2",
+        FileVersion: "1.1.0",
         InternalName: "Nakkas",
         LegalCopyright: "Copyright © 2026 Nakkaş Studio",
         OriginalFilename: path.basename(exePath),
         ProductName: "Nakkaş",
-        ProductVersion: "1.0.2",
+        ProductVersion: "1.1.0",
       }
     );
     vi.outputToResourceEntries(res.entries);

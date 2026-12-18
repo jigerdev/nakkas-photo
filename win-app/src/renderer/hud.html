@@ -66,6 +66,15 @@
         </div>
         <div class="formats-grid" id="formatsGrid"></div>
 
+        <div class="insp-section-label"><span>Kalite Artır</span></div>
+        <div class="sr-seg" id="srSeg" role="radiogroup" aria-label="Kalite Artır">
+          <button type="button" class="fmt-chip" data-up="off" role="radio">Kapalı</button>
+          <button type="button" class="fmt-chip" data-up="2x" role="radio">2x</button>
+          <button type="button" class="fmt-chip" data-up="4x" role="radio">4x</button>
+        </div>
+        <button type="button" class="sr-status" id="srStatus" disabled>Klasik Büyütme (CPU Fallback)</button>
+        <div class="upd-progress hidden" id="srProgressWrap"><div class="upd-progress-bar" id="srProgressBar"></div></div>
+
         <div class="adv-two-col">
           <button type="button" class="flat-row-btn" id="cycleFitBtn" title="Kadraj oranını değiştir">
             <span>Kadraj: <b id="fitLabel">Orijinal</b></span>

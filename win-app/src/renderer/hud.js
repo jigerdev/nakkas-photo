@@ -143,6 +143,7 @@ let state = {
   selectedStages: [...ALL_STAGE_IDS],
   extraFormats: [],
   fitMode: "keep",
+  upscale: "off",
   autoStart: false,
   outputRoot: "",
   savedPresets: [],
@@ -173,6 +174,10 @@ const savePresetBox = document.getElementById("savePresetBox");
 const presetNameInput = document.getElementById("presetNameInput");
 const recordHotkeyBtn = document.getElementById("recordHotkeyBtn");
 const autoStartToggle = document.getElementById("autoStartToggle");
+const srSegBtns = document.querySelectorAll("#srSeg [data-up]");
+const srStatusEl = document.getElementById("srStatus");
+const srProgressWrap = document.getElementById("srProgressWrap");
+const srProgressBar = document.getElementById("srProgressBar");
 
 const CX = 300;
 const CY = 300;
@@ -758,13 +763,19 @@ function renderCenterAndInspector() {
   renderPurposeDropdown();
   const fitText = state.fitMode === "cover" ? "4:5" : "Orijinal";
   if (summaryChip) {
-    summaryChip.textContent = `${buildActiveSummaryLine().replace(" · 0 AI · 0 GPS", "")} · ${fitText} · 0 AI/GPS`;
+    const upText = state.upscale === "2x" || state.upscale === "4x" ? ` · ${state.upscale}` : "";
+    summaryChip.textContent = `${buildActiveSummaryLine().replace(" · 0 AI · 0 GPS", "")}${upText} · ${fitText} · 0 AI/GPS`;
   }
 
   if (!state.recordingHotkey) {
     hotkeyLabel.textContent = formatAccel(state.hotkey);
   }
   fitLabel.textContent = fitText;
+  for (const b of srSegBtns) {
+    const on = b.dataset.up === (state.upscale || "off");
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-checked", String(on));
+  }
   const sep = IS_WIN ? "\\" : "/";
   const shortOut = (state.outputRoot || `Masaüstü${sep}Nakkas-Outputs`)
     .split(/[\\/]/)
@@ -931,6 +942,35 @@ document.getElementById("cycleFitBtn").addEventListener("click", async () => {
   renderAll();
 });
 
+for (const b of srSegBtns) {
+  b.addEventListener("click", async () => {
+    state.upscale = b.dataset.up;
+    await window.hhStudio.saveSettings({ upscale: state.upscale });
+    renderAll();
+  });
+}
+
+function renderSrState(sr) {
+  if (!sr) return;
+  const downloading = sr.status === "downloading";
+  srStatusEl.classList.toggle("ready", sr.status === "ready");
+  srStatusEl.disabled = sr.status !== "missing";
+  srStatusEl.textContent =
+    sr.status === "ready"
+      ? "AI GPU Hazır"
+      : downloading
+        ? `AI Motoru İndiriliyor... %${sr.percent || 0}`
+        : sr.status === "missing"
+          ? `AI Motorunu İndir (~${sr.sizeMB || 50} MB, tek seferlik)`
+          : "Klasik Büyütme (CPU Fallback)";
+  srStatusEl.title = sr.error ? `${sr.error} · Klasik büyütme kullanılacak.` : "";
+  srProgressWrap.classList.toggle("hidden", !downloading);
+  srProgressBar.style.width = `${sr.percent || 0}%`;
+}
+
+srStatusEl.addEventListener("click", () => window.hhStudio.installSrEngine());
+window.hhStudio.onSrProgress(renderSrState);
+
 document.getElementById("changeOutputBtn").addEventListener("click", async () => {
   const updated = await window.hhStudio.pickOutputRoot();
   if (updated) {
@@ -1055,6 +1095,7 @@ window.hhStudio.onHudShown(() => {
   const initial = await window.hhStudio.getSettings();
   if (initial) state = { ...state, ...initial };
   renderAll();
+  renderSrState(await window.hhStudio.getSrState());
   if (window.hhStudio.getUpdateState) {
     renderUpdateBanner(await window.hhStudio.getUpdateState());
   }
@@ -1104,7 +1145,7 @@ function renderUpdateBanner(upd) {
   } else if (upd.status === "up-to-date") {
     updateBannerEl.classList.add("is-info");
     updateBannerEl.classList.remove("hidden");
-    updateTextEl.textContent = `✓ Sürüm güncel (v${upd.currentVersion || "1.0.2"})`;
+    updateTextEl.textContent = `✓ Sürüm güncel (v${upd.currentVersion || "1.1.0"})`;
     installUpdateBtnEl.classList.add("hidden");
     updateProgressWrapEl.classList.add("hidden");
     autoHideUpToDateTimer = setTimeout(() => updateBannerEl.classList.add("hidden"), 3500);

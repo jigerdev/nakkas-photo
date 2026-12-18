@@ -510,6 +510,34 @@ html, body {
   color: var(--lime);
 }
 
+/* Kalite Artır (super-resolution) */
+.sr-seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.sr-status {
+  margin-top: 4px;
+  width: 100%;
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  text-align: left;
+  color: var(--text-sub);
+  font-size: 9.8px;
+}
+
+.sr-status.ready {
+  color: var(--lime);
+}
+
+.sr-status:enabled {
+  color: #67d8ff;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
 /* Memory Presets */
 .preset-bar {
   margin-bottom: 6px;
